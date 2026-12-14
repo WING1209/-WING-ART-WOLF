@@ -35,6 +35,21 @@
     touch-action: manipulation;
   }
 
+  /* ふりがな（ruby）の見た目を調整 */
+  ruby {
+    ruby-align: center;
+  }
+  rt {
+    font-size: 0.56em;
+    color: #cbd5e1;
+    font-weight: normal;
+    letter-spacing: 0;
+  }
+  .btn rt, .suspect-btn rt {
+    color: inherit;
+    opacity: 0.9;
+  }
+
   /* 警察パトランプ上部バー */
   .siren-bar {
     height: 6px;
@@ -66,7 +81,7 @@
     display: none;
     flex-direction: column;
     flex: 1;
-    padding: 16px;
+    padding: 14px 16px;
     overflow-y: auto;
     position: relative;
     z-index: 2;
@@ -81,8 +96,8 @@
     background: var(--panel-bg);
     border: 2px solid var(--border-color);
     border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.5);
   }
 
@@ -98,12 +113,13 @@
     width: 100%;
     border-top: 1px solid #000;
     border-bottom: 1px solid #000;
+    flex-shrink: 0;
   }
 
   .btn {
     width: 100%;
-    padding: 15px;
-    font-size: 1.1rem;
+    padding: 13px 10px;
+    font-size: 1.05rem;
     font-weight: 800;
     border: none;
     border-radius: 10px;
@@ -113,7 +129,7 @@
     box-shadow: 0 4px 0 #1d4ed8;
     transition: transform 0.08s, opacity 0.2s;
     margin-bottom: 10px;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
   }
 
   .btn:active:not(:disabled) {
@@ -143,15 +159,15 @@
 
   input[type="text"], input[type="tel"] {
     width: 100%;
-    padding: 14px;
-    font-size: 1.2rem;
+    padding: 13px;
+    font-size: 1.15rem;
     font-weight: bold;
     border-radius: 8px;
     border: 2px solid var(--police-gold);
     background: #0f172a;
     color: #fff;
     text-align: center;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     outline: none;
   }
 
@@ -165,9 +181,9 @@
   }
 
   .badge-emblem {
-    width: 110px;
-    height: 110px;
-    margin: 20px auto 10px;
+    width: 106px;
+    height: 106px;
+    margin: 12px auto 8px;
     background: linear-gradient(135deg, #fde047, #ca8a04);
     clip-path: polygon(50% 0%, 90% 20%, 100% 60%, 75% 100%, 25% 100%, 0% 60%, 10% 20%);
     display: flex;
@@ -180,23 +196,24 @@
   }
 
   .title-main {
-    font-size: 2.2rem;
+    font-size: 2rem;
     font-weight: 900;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: var(--police-gold);
     text-shadow: 0 2px 10px rgba(250, 204, 21, 0.4);
-    margin: 8px 0;
+    margin: 6px 0;
   }
 
   .tap-start {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     font-weight: 900;
     color: #fff;
     animation: blink 1.1s infinite;
-    padding: 16px 32px;
+    padding: 14px 28px;
     border: 2px solid var(--police-gold);
     border-radius: 30px;
     background: rgba(250, 204, 21, 0.12);
+    margin-bottom: 12px;
   }
 
   @keyframes blink {
@@ -206,16 +223,16 @@
 
   /* PASS表示 */
   .pass-box {
-    font-size: 2.8rem;
+    font-size: 2.7rem;
     font-weight: 900;
     letter-spacing: 0.25em;
     color: var(--police-gold);
     background: #020617;
     border: 2px dashed var(--police-gold);
     border-radius: 10px;
-    padding: 10px;
+    padding: 8px;
     text-align: center;
-    margin: 8px 0;
+    margin: 6px 0;
   }
 
   /* プレイヤーリスト */
@@ -228,7 +245,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 12px;
+    padding: 9px 12px;
     background: #1e293b;
     border-radius: 8px;
     margin-bottom: 8px;
@@ -241,10 +258,10 @@
     background: #020617;
     border: 3px solid var(--police-gold);
     border-radius: 14px;
-    padding: 28px 16px;
+    padding: 24px 14px;
     text-align: center;
-    margin: 16px 0;
-    min-height: 120px;
+    margin: 12px 0;
+    min-height: 125px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -253,14 +270,14 @@
   }
 
   .roulette-word {
-    font-size: 2rem;
+    font-size: 1.9rem;
     font-weight: 900;
     color: #fff;
   }
 
   .wolf-alert {
     color: #ef4444;
-    font-size: 1.8rem;
+    font-size: 1.65rem;
     font-weight: 900;
     text-shadow: 0 0 15px rgba(239, 68, 68, 0.8);
   }
@@ -277,12 +294,13 @@
     justify-content: space-between;
     align-items: center;
     background: var(--panel-bg);
-    padding: 8px 12px;
+    padding: 6px 10px;
     border-radius: 8px;
     border: 1px solid var(--border-color);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: bold;
     flex-shrink: 0;
+    gap: 6px;
   }
 
   .canvas-container {
@@ -314,7 +332,7 @@
     align-items: center;
     color: #fff;
     font-weight: 900;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     text-align: center;
     padding: 16px;
     pointer-events: all;
@@ -424,11 +442,11 @@
     align-items: center;
     background: #1e293b;
     border: 2px solid #475569;
-    padding: 14px;
+    padding: 13px 14px;
     border-radius: 10px;
     margin-bottom: 10px;
     color: #fff;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     font-weight: bold;
     cursor: pointer;
   }
@@ -449,130 +467,174 @@
   <!-- ① タイトル画面 -->
   <div id="screen-title" class="screen active" onclick="goMenu()">
     <div class="caution-tape"></div>
-    <div style="padding: 20px;">
+    <div style="padding: 14px 18px;">
       <div class="badge-emblem">
-        <span style="font-size:0.75rem;">SPECIAL</span>
-        <span style="font-size:1.3rem;">POLICE</span>
-        <span style="font-size:0.7rem;">UNIT</span>
+        <span style="font-size:0.72rem;">SPECIAL</span>
+        <span style="font-size:1.25rem;">POLICE</span>
+        <span style="font-size:0.68rem;">UNIT</span>
       </div>
-      <div style="color:var(--police-red); font-weight:900; letter-spacing:0.2em; font-size:0.85rem;">TOP SECRET // 似顔絵捜査課</div>
-      <h1 class="title-main">お絵描き人狼</h1>
-      <p style="color:var(--text-sub); font-size:0.9rem; line-height:1.5;">
-        捜査員の中に紛れ込んだ「オオカミ」を暴け！<br>
-        お題を知らない裏切り者の筆跡を見抜け。
+      <div style="color:var(--police-red); font-weight:900; letter-spacing:0.15em; font-size:0.82rem;">
+        <ruby>似顔絵<rt>にがおえ</rt></ruby><ruby>捜査課<rt>そうさか</rt></ruby>
+      </div>
+      <h1 class="title-main">お<ruby>絵<rt>え</rt></ruby>かき<ruby>人狼<rt>じんろう</rt></ruby></h1>
+      <p style="color:var(--text-sub); font-size:0.9rem; line-height:1.6;">
+        なかまの中にまぎれこんだ「オオカミ」をみつけよう！<br>
+        お<ruby>題<rt>だい</rt></ruby>をしらないオオカミの<ruby>絵<rt>え</rt></ruby>をみぬこう。
       </p>
     </div>
-    <div class="tap-start">TAP TO START</div>
+    <div class="tap-start">タップしてスタート</div>
     <div class="caution-tape"></div>
   </div>
 
   <!-- ② メニュー画面（ホスト / ゲスト選択） -->
   <div id="screen-menu" class="screen">
-    <h2 style="color:var(--police-gold); text-align:center; margin-bottom:20px;">捜査本部アクセス</h2>
+    <h2 style="color:var(--police-gold); text-align:center; margin:6px 0 14px;">
+      <ruby>捜査本部<rt>そうさほんぶ</rt></ruby>へ<ruby>進<rt>すす</rt></ruby>む
+    </h2>
     <div class="card">
-      <h3 style="margin-top:0;">👮‍♂️ 捜査本部長（ホスト）</h3>
-      <p style="font-size:0.85rem; color:var(--text-sub);">ルームを作成し、4桁の捜査PASSを発行します。（3〜6人用）</p>
-      <button class="btn btn-gold" onclick="showHostSetup()">ホストとして作成</button>
+      <h3 style="margin-top:0;">👮‍♂️ ホスト（<ruby>部屋<rt>へや</rt></ruby>をつくる<ruby>人<rt>ひと</rt></ruby>）</h3>
+      <p style="font-size:0.85rem; color:var(--text-sub); line-height:1.5;">
+        3〜6<ruby>人<rt>にん</rt></ruby>で<ruby>遊<rt>あそ</rt></ruby>ぶ<ruby>部屋<rt>へや</rt></ruby>をつくり、4<ruby>桁<rt>けた</rt></ruby>のPASSをみんなにおしえます。
+      </p>
+      <button class="btn btn-gold" onclick="showHostSetup()">ホストで<ruby>始<rt>はじ</rt></ruby>める</button>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;">🕵️ 捜査員（ゲスト）</h3>
-      <p style="font-size:0.85rem; color:var(--text-sub);">ホストから聞いた4桁のPASSを入力して参加します。</p>
-      <button class="btn" onclick="showGuestSetup()">ゲストとして参加</button>
+      <h3 style="margin-top:0;">🕵️ ゲスト（<ruby>参加<rt>さんか</rt></ruby>する<ruby>人<rt>ひと</rt></ruby>）</h3>
+      <p style="font-size:0.85rem; color:var(--text-sub); line-height:1.5;">
+        ホストからきいた4<ruby>桁<rt>けた</rt></ruby>のPASSを<ruby>入力<rt>にゅうりょく</rt></ruby>して<ruby>参加<rt>さんか</rt></ruby>します。
+      </p>
+      <button class="btn" onclick="showGuestSetup()">ゲストで<ruby>参加<rt>さんか</rt></ruby>する</button>
     </div>
   </div>
 
   <!-- ②-A ホスト人数設定＆待機画面 -->
   <div id="screen-host-lobby" class="screen">
-    <h2 style="color:var(--police-gold); text-align:center; margin:6px 0;">捜査本部ルーム設定</h2>
+    <h2 style="color:var(--police-gold); text-align:center; margin:4px 0 10px;">
+      <ruby>人数<rt>にんずう</rt></ruby>と<ruby>待機<rt>たいき</rt></ruby>
+    </h2>
 
     <div id="host-count-step" class="card">
-      <label style="font-weight:bold; display:block; margin-bottom:8px;">参加人数を選択（3〜6人）</label>
-      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px;">
-        <button class="btn" style="margin:0; padding:12px;" onclick="selectMaxPlayers(3)">3人</button>
-        <button class="btn" style="margin:0; padding:12px;" onclick="selectMaxPlayers(4)">4人</button>
-        <button class="btn" style="margin:0; padding:12px;" onclick="selectMaxPlayers(5)">5人</button>
-        <button class="btn" style="margin:0; padding:12px;" onclick="selectMaxPlayers(6)">6人</button>
+      <label style="font-weight:bold; display:block; margin-bottom:10px; text-align:center;">
+        <ruby>参加<rt>さんか</rt></ruby>する<ruby>人数<rt>にんずう</rt></ruby>をえらんでね（3〜6<ruby>人<rt>にん</rt></ruby>）
+      </label>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:6px;">
+        <button class="btn" style="margin:0; padding:12px 4px;" onclick="selectMaxPlayers(3)">3<ruby>人<rt>にん</rt></ruby></button>
+        <button class="btn" style="margin:0; padding:12px 4px;" onclick="selectMaxPlayers(4)">4<ruby>人<rt>にん</rt></ruby></button>
+        <button class="btn" style="margin:0; padding:12px 4px;" onclick="selectMaxPlayers(5)">5<ruby>人<rt>にん</rt></ruby></button>
+        <button class="btn" style="margin:0; padding:12px 4px;" onclick="selectMaxPlayers(6)">6<ruby>人<rt>にん</rt></ruby></button>
       </div>
     </div>
 
     <div id="host-wait-step" style="display:none;">
       <div class="card" style="text-align:center;">
-        <div style="font-size:0.85rem; color:var(--text-sub);">他の捜査員に伝える4桁PASS</div>
+        <div style="font-size:0.85rem; color:var(--text-sub);">
+          みんなにおしえる4<ruby>桁<rt>けた</rt></ruby>のPASS
+        </div>
         <div class="pass-box" id="host-pass-display">----</div>
-        <div id="host-conn-status" style="font-size:0.8rem; color:#38bdf8;">回線初期化中...</div>
+        <div id="host-conn-status" style="font-size:0.8rem; color:#38bdf8;"><ruby>準備中<rt>じゅんびちゅう</rt></ruby>...</div>
       </div>
 
       <div class="card">
-        <label style="font-size:0.85rem; color:var(--text-sub);">あなたの捜査員名</label>
+        <label style="font-size:0.85rem; color:var(--text-sub); display:block; margin-bottom:4px;">
+          あなたの<ruby>名前<rt>なまえ</rt></ruby>を<ruby>入力<rt>にゅうりょく</rt></ruby>してね
+        </label>
         <div style="display:flex; gap:8px;">
-          <input type="text" id="host-name-input" placeholder="名前を入力" maxlength="10" style="margin:0;">
-          <button class="btn btn-gold" style="width:90px; margin:0; padding:10px;" onclick="confirmHostName()">決定</button>
+          <input type="text" id="host-name-input" placeholder="なまえ" maxlength="10" style="margin:0;">
+          <button class="btn btn-gold" style="width:92px; margin:0; padding:10px;" onclick="confirmHostName()">
+            <ruby>決定<rt>けってい</rt></ruby>
+          </button>
         </div>
       </div>
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-weight:bold;">参加メンバー</span>
+          <span style="font-weight:bold;"><ruby>集<rt>あつ</rt></ruby>まったメンバー</span>
           <span style="background:var(--police-blue); padding:4px 10px; border-radius:20px; font-weight:900;" id="lobby-counter">0 / 4</span>
         </div>
         <ul class="player-list" id="host-player-list"></ul>
       </div>
 
-      <button class="btn btn-gold" id="btn-host-start-game" disabled onclick="hostStartRoulettePhase()">ゲーム開始</button>
+      <button class="btn btn-gold" id="btn-host-start-game" disabled onclick="hostStartRoulettePhase()">
+        ゲーム<ruby>開始<rt>かいし</rt></ruby>
+      </button>
     </div>
   </div>
 
   <!-- ②-B ゲスト入力＆待機画面 -->
   <div id="screen-guest-lobby" class="screen">
-    <h2 style="color:var(--police-gold); text-align:center; margin:6px 0;">捜査本部へ接続</h2>
+    <h2 style="color:var(--police-gold); text-align:center; margin:4px 0 10px;">
+      <ruby>部屋<rt>へや</rt></ruby>に<ruby>入<rt>はい</rt></ruby>る
+    </h2>
     <div id="guest-form-card" class="card">
-      <label style="font-size:0.85rem; color:var(--text-sub);">1. あなたの捜査員名</label>
-      <input type="text" id="guest-name-input" placeholder="名前を入力" maxlength="10">
+      <label style="font-size:0.85rem; color:var(--text-sub); display:block; margin-bottom:4px;">
+        1. あなたの<ruby>名前<rt>なまえ</rt></ruby>
+      </label>
+      <input type="text" id="guest-name-input" placeholder="なまえ" maxlength="10">
 
-      <label style="font-size:0.85rem; color:var(--text-sub);">2. ホストの4桁PASS</label>
+      <label style="font-size:0.85rem; color:var(--text-sub); display:block; margin-bottom:4px;">
+        2. ホストの4<ruby>桁<rt>けた</rt></ruby>PASS
+      </label>
       <input type="tel" id="guest-pass-input" placeholder="0000" maxlength="4" pattern="[0-9]*">
 
-      <button class="btn btn-gold" id="btn-guest-connect" onclick="connectToHost()">接続する</button>
+      <button class="btn btn-gold" id="btn-guest-connect" onclick="connectToHost()">
+        <ruby>接続<rt>せつぞく</rt></ruby>する
+      </button>
       <div id="guest-status-msg" style="text-align:center; font-size:0.85rem; color:#38bdf8; margin-top:6px;"></div>
     </div>
 
     <div id="guest-connected-card" class="card" style="display:none; text-align:center;">
-      <div style="font-size:1.3rem; font-weight:900; color:#4ade80; margin-bottom:8px;">✅ 接続完了！</div>
-      <p style="color:var(--text-sub); font-size:0.9rem;">ホストがゲームを開始するまで待機してください...</p>
-      <div style="font-weight:bold; color:var(--police-gold); margin:10px 0;" id="guest-lobby-count">待機中...</div>
+      <div style="font-size:1.3rem; font-weight:900; color:#4ade80; margin-bottom:8px;">
+        ✅ <ruby>接続完了<rt>せつぞくかんりょう</rt></ruby>！
+      </div>
+      <p style="color:var(--text-sub); font-size:0.9rem; line-height:1.5;">
+        ホストがゲームを<ruby>始<rt>はじ</rt></ruby>めるまで<ruby>待<rt>ま</rt></ruby>ってね...
+      </p>
+      <div style="font-weight:bold; color:var(--police-gold); margin:10px 0;" id="guest-lobby-count">
+        <ruby>待機中<rt>たいきちゅう</rt></ruby>...
+      </div>
       <ul class="player-list" id="guest-player-list" style="text-align:left;"></ul>
     </div>
   </div>
 
   <!-- ③ お題ルーレット＆役職通知画面 -->
   <div id="screen-roulette" class="screen">
-    <h2 style="color:var(--police-gold); text-align:center; margin:8px 0;">捜査対象（お題）決定</h2>
+    <h2 style="color:var(--police-gold); text-align:center; margin:6px 0;">
+      お<ruby>題<rt>だい</rt></ruby>ルーレット
+    </h2>
     <div class="roulette-box" id="roulette-container">
-      <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="roulette-sub">お題ルーレット待機中...</div>
+      <div style="font-size:0.85rem; color:var(--text-sub); margin-bottom:6px;" id="roulette-sub">
+        ホストがまわすのを<ruby>待<rt>ま</rt></ruby>っています...
+      </div>
       <div class="roulette-word" id="roulette-text">？？？</div>
     </div>
 
     <div id="host-roulette-controls" style="display:none;">
-      <button class="btn btn-gold" id="btn-spin-roulette" onclick="spinRoulette()">お題ルーレットを回す</button>
-      <button class="btn btn-red" id="btn-start-drawing" style="display:none;" onclick="startDrawingPhase()">お絵描き捜査を開始する！</button>
+      <button class="btn btn-gold" id="btn-spin-roulette" onclick="spinRoulette()">
+        お<ruby>題<rt>だい</rt></ruby>ルーレットをまわす
+      </button>
+      <button class="btn btn-red" id="btn-start-drawing" style="display:none;" onclick="startDrawingPhase()">
+        お<ruby>絵<rt>え</rt></ruby>かきを<ruby>始<rt>はじ</rt></ruby>める！
+      </button>
     </div>
 
     <div id="guest-roulette-wait" class="card" style="text-align:center; display:none;">
-      <p style="margin:0; font-weight:bold; color:var(--text-sub);">ホストの操作を待っています...</p>
+      <p style="margin:0; font-weight:bold; color:var(--text-sub);">
+        ホストの<ruby>操作<rt>そうさ</rt></ruby>を<ruby>待<rt>ま</rt></ruby>っています...
+      </p>
     </div>
   </div>
 
   <!-- ④ お絵描きフィールド画面 -->
   <div id="screen-draw" class="screen">
     <div class="draw-header">
-      <span id="draw-turn-badge" style="color:var(--police-gold);">順番確認中</span>
-      <span id="draw-topic-reminder" style="background:#1e293b; padding:3px 8px; border-radius:6px;">お題: ---</span>
+      <span id="draw-turn-badge" style="color:var(--police-gold);"><ruby>順番<rt>じゅんばん</rt></ruby>かくにんちゅう</span>
+      <span id="draw-topic-reminder" style="background:#1e293b; padding:3px 8px; border-radius:6px;">お<ruby>題<rt>だい</rt></ruby>: ---</span>
     </div>
 
     <div class="canvas-container" id="canvas-wrapper">
       <canvas id="draw-canvas"></canvas>
       <div class="canvas-overlay-wait" id="draw-wait-overlay">
-        <div id="draw-wait-text">待機中...</div>
+        <div id="draw-wait-text"><ruby>待機中<rt>たいきちゅう</rt></ruby>...</div>
       </div>
     </div>
 
@@ -581,7 +643,7 @@
       <div class="tool-group active-tool" id="tool-pen-group">
         <button class="tool-btn-mini" onclick="changeSize('pen', -2)">-</button>
         <div class="tool-label" onclick="selectTool('pen')">
-          <span>✏️ 筆</span>
+          <span>✏️ <ruby>筆<rt>ふで</rt></ruby></span>
           <span id="pen-size-val" style="color:var(--police-gold);">4</span>
         </div>
         <button class="tool-btn-mini" onclick="changeSize('pen', 2)">+</button>
@@ -590,81 +652,111 @@
       <div class="tool-group" id="tool-eraser-group">
         <button class="tool-btn-mini" onclick="changeSize('eraser', -4)">-</button>
         <div class="tool-label" onclick="selectTool('eraser')">
-          <span>🧽 消</span>
+          <span>🧽 けし</span>
           <span id="eraser-size-val" style="color:var(--police-gold);">16</span>
         </div>
         <button class="tool-btn-mini" onclick="changeSize('eraser', 4)">+</button>
       </div>
 
-      <button class="btn btn-gold btn-done" id="btn-finish-turn" onclick="finishMyTurn()" disabled>完了</button>
+      <button class="btn btn-gold btn-done" id="btn-finish-turn" onclick="finishMyTurn()" disabled>
+        <ruby>完了<rt>かんりょう</rt></ruby>
+      </button>
     </div>
   </div>
 
   <!-- ⑤ 一周完了後の選択画面（もう一周 or 終了・回答） -->
   <div id="screen-round-choice" class="screen">
-    <h2 style="color:var(--police-gold); text-align:center;">1周の捜査が完了！</h2>
+    <h2 style="color:var(--police-gold); text-align:center; margin:4px 0 8px;">
+      1<ruby>周<rt>しゅう</rt></ruby>おわったよ！
+    </h2>
     <div class="card" style="text-align:center;">
-      <img id="round-preview-img" style="max-width:100%; max-height:220px; background:#fff; border-radius:8px; border:2px solid var(--police-gold);" />
+      <img id="round-preview-img" style="max-width:100%; max-height:200px; background:#fff; border-radius:8px; border:2px solid var(--police-gold);" />
     </div>
 
     <!-- ゲスト用選択 -->
     <div id="guest-round-choice-box" style="display:none;">
-      <p style="text-align:center; font-weight:bold;">希望を選択してください</p>
-      <button class="btn" id="btn-wish-more" onclick="sendRoundWish('more')">🔄 もう一周描く</button>
-      <button class="btn btn-red" id="btn-wish-vote" onclick="sendRoundWish('vote')">🚨 終了して回答（投票）へ</button>
-      <div id="guest-wish-sent" style="text-align:center; color:#4ade80; font-weight:bold; margin-top:8px;"></div>
+      <p style="text-align:center; font-weight:bold; margin:6px 0 10px;">
+        つぎはどうする？えらんでね
+      </p>
+      <button class="btn" id="btn-wish-more" onclick="sendRoundWish('more')">
+        🔄 もう1<ruby>周<rt>しゅう</rt></ruby>かく
+      </button>
+      <button class="btn btn-red" id="btn-wish-vote" onclick="sendRoundWish('vote')">
+        🚨 おわって<ruby>回答<rt>かいとう</rt></ruby>へ
+      </button>
+      <div id="guest-wish-sent" style="text-align:center; color:#4ade80; font-weight:bold; margin-top:6px;"></div>
     </div>
 
     <!-- ホスト用集計＆決定 -->
     <div id="host-round-choice-box" class="card" style="display:none;">
-      <h3 style="margin-top:0; color:var(--police-gold);">捜査員の希望集計</h3>
-      <div style="display:flex; justify-content:space-around; font-size:1.1rem; font-weight:900; margin:12px 0;">
-        <div>🔄 もう一周: <span id="count-wish-more" style="color:#38bdf8;">0</span>票</div>
-        <div>🚨 回答へ: <span id="count-wish-vote" style="color:#f87171;">0</span>票</div>
+      <h3 style="margin-top:0; color:var(--police-gold); text-align:center;">
+        みんなの<ruby>希望<rt>きぼう</rt></ruby>
+      </h3>
+      <div style="display:flex; justify-content:space-around; font-size:1.05rem; font-weight:900; margin:10px 0 14px;">
+        <div>🔄 もう1<ruby>周<rt>しゅう</rt></ruby>: <span id="count-wish-more" style="color:#38bdf8;">0</span><ruby>人<rt>にん</rt></ruby></div>
+        <div>🚨 <ruby>回答<rt>かいとう</rt></ruby>へ: <span id="count-wish-vote" style="color:#f87171;">0</span><ruby>人<rt>にん</rt></ruby></div>
       </div>
-      <button class="btn" onclick="hostDecideRound('more')">もう一周する</button>
-      <button class="btn btn-red" onclick="hostDecideRound('vote')">回答（投票）に進む</button>
+      <button class="btn" onclick="hostDecideRound('more')">もう1<ruby>周<rt>しゅう</rt></ruby>する</button>
+      <button class="btn btn-red" onclick="hostDecideRound('vote')">
+        <ruby>回答<rt>かいとう</rt></ruby>（<ruby>投票<rt>とうひょう</rt></ruby>）にすすむ
+      </button>
     </div>
   </div>
 
   <!-- ⑥ 投票（回答）画面 -->
   <div id="screen-vote" class="screen">
-    <h2 style="color:var(--police-red); text-align:center;">🚨 オオカミを特定せよ！</h2>
-    <p style="text-align:center; font-size:0.9rem; color:var(--text-sub);">お題を知らずに描いていた「オオカミ」だと思う人物をタップしてください。</p>
+    <h2 style="color:var(--police-red); text-align:center; margin:4px 0;">
+      🚨 オオカミをさがせ！
+    </h2>
+    <p style="text-align:center; font-size:0.88rem; color:var(--text-sub); margin:4px 0 10px;">
+      お<ruby>題<rt>だい</rt></ruby>をしらないオオカミだと思う<ruby>人<rt>ひと</rt></ruby>をタップしてね。
+    </p>
 
     <div id="suspect-list-container"></div>
 
-    <div id="vote-status-text" style="text-align:center; font-weight:bold; color:var(--police-gold); margin:10px 0;"></div>
+    <div id="vote-status-text" style="text-align:center; font-weight:bold; color:var(--police-gold); margin:8px 0;"></div>
 
-    <button class="btn btn-gold" id="btn-reveal-answer" style="display:none;" disabled onclick="hostRevealResult()">回答開示（結果発表）</button>
+    <button class="btn btn-gold" id="btn-reveal-answer" style="display:none;" disabled onclick="hostRevealResult()">
+      <ruby>回答開示<rt>かいとうかいじ</rt></ruby>（<ruby>結果発表<rt>けっかはっぴょう</rt></ruby>）
+    </button>
   </div>
 
   <!-- ⑦ 結果発表＆再戦選択画面 -->
   <div id="screen-result" class="screen">
-    <h2 style="color:var(--police-gold); text-align:center; margin:8px 0;">捜査結果報告</h2>
-    <div class="card" style="text-align:center; min-height:160px; display:flex; flex-direction:column; justify-content:center;">
-      <div id="result-drumroll" style="font-size:1.6rem; font-weight:900;">オオカミは・・・！</div>
-      <div id="result-wolf-name" style="font-size:2.2rem; font-weight:900; color:var(--police-red); margin:10px 0; display:none;"></div>
+    <h2 style="color:var(--police-gold); text-align:center; margin:4px 0 8px;">
+      <ruby>捜査結果<rt>そうさけっか</rt></ruby>
+    </h2>
+    <div class="card" style="text-align:center; min-height:150px; display:flex; flex-direction:column; justify-content:center;">
+      <div id="result-drumroll" style="font-size:1.55rem; font-weight:900;">オオカミは・・・！</div>
+      <div id="result-wolf-name" style="font-size:2.1rem; font-weight:900; color:var(--police-red); margin:10px 0; display:none;"></div>
       <div id="result-topic-reveal" style="font-size:1rem; color:var(--police-gold); display:none;"></div>
-      <div id="result-personal-outcome" style="font-size:1.3rem; font-weight:900; margin-top:12px; display:none;"></div>
+      <div id="result-personal-outcome" style="font-size:1.25rem; font-weight:900; margin-top:10px; display:none;"></div>
     </div>
 
     <!-- ゲスト用 再戦 or 終了 -->
     <div id="guest-rematch-box" style="display:none;">
-      <button class="btn btn-gold" id="btn-guest-rematch" onclick="sendRematchWish('rematch')">🔥 再戦する</button>
-      <button class="btn btn-red" id="btn-guest-quit" onclick="sendRematchWish('quit')">🚪 終了する</button>
-      <div id="guest-rematch-status" style="text-align:center; font-weight:bold; color:#38bdf8; margin-top:8px;"></div>
+      <button class="btn btn-gold" id="btn-guest-rematch" onclick="sendRematchWish('rematch')">
+        🔥 もういっかい<ruby>遊<rt>あそ</rt></ruby>ぶ
+      </button>
+      <button class="btn btn-red" id="btn-guest-quit" onclick="sendRematchWish('quit')">
+        🚪 おわる
+      </button>
+      <div id="guest-rematch-status" style="text-align:center; font-weight:bold; color:#38bdf8; margin-top:6px;"></div>
     </div>
 
     <!-- ホスト用 再戦集計＆決定 -->
     <div id="host-rematch-box" class="card" style="display:none;">
-      <div style="display:flex; justify-content:space-around; font-weight:bold; margin-bottom:12px;">
-        <div>🔥 再戦希望: <span id="rematch-yes-count" style="color:#4ade80;">0</span>人</div>
-        <div>🚪 終了希望: <span id="rematch-no-count" style="color:#f87171;">0</span>人</div>
+      <div style="display:flex; justify-content:space-around; font-weight:bold; margin-bottom:10px;">
+        <div>🔥 もういっかい: <span id="rematch-yes-count" style="color:#4ade80;">0</span><ruby>人<rt>にん</rt></ruby></div>
+        <div>🚪 おわる: <span id="rematch-no-count" style="color:#f87171;">0</span><ruby>人<rt>にん</rt></ruby></div>
       </div>
       <div style="font-size:0.85rem; color:var(--text-sub); text-align:center; margin-bottom:10px;" id="rematch-calc-info"></div>
-      <button class="btn btn-gold" id="btn-host-rematch-start" disabled onclick="hostExecuteRematch()">残ったメンバーで再戦開始</button>
-      <button class="btn btn-red" onclick="hostQuitAll()">終了してタイトルへ戻る</button>
+      <button class="btn btn-gold" id="btn-host-rematch-start" disabled onclick="hostExecuteRematch()">
+        のこったメンバーで<ruby>再戦<rt>さいせん</rt></ruby>
+      </button>
+      <button class="btn btn-red" onclick="hostQuitAll()">
+        おわってタイトルへもどる
+      </button>
     </div>
   </div>
 </div>
@@ -674,8 +766,6 @@
  * ==========================================
  * 1. キャリア回線(4G/5G)対応 PeerJS 接続設定
  * ==========================================
- * モバイル回線同士（対称型NAT等）でも接続を確立するため、
- * 複数のGoogle STUNサーバーと公開TURNリレーサーバーを指定します。
  */
 const PEER_CONFIG = {
   debug: 1,
@@ -706,7 +796,7 @@ const PEER_CONFIG = {
 
 const ROOM_PREFIX = 'POLICE-WOLF-2026-';
 
-// お題リスト
+// お絵描き人狼向け 全100種類のお題リスト
 const TOPICS = [
   // 1〜20：動物・生き物
   'ライオン', '象（ゾウ）', 'ペンギン', '恐竜', 'カブトムシ',
@@ -741,27 +831,26 @@ const TOPICS = [
 
 // ゲーム状態管理
 let state = {
-  role: null, // 'host' | 'guest'
+  role: null,
   myId: null,
   myName: '',
   passCode: '',
   maxPlayers: 4,
-  players: [], // { id, name, isHost, conn }
+  players: [],
   wolfId: null,
   currentTopic: '',
-  turnOrder: [], // array of player ids
+  turnOrder: [],
   currentTurnIdx: 0,
   canvasDataUrl: null,
-  roundWishes: {}, // { playerId: 'more' | 'vote' }
-  votes: {}, // { voterId: targetId }
+  roundWishes: {},
+  votes: {},
   myVote: null,
-  rematchWishes: {} // { playerId: 'rematch' | 'quit' }
+  rematchWishes: {}
 };
 
 let peer = null;
-let hostConn = null; // ゲストがホストへ繋ぐコネクション
+let hostConn = null;
 
-// 画面切り替えユーティリティ
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -792,23 +881,22 @@ function initHostPeer() {
   const pass = Math.floor(1000 + Math.random() * 9000).toString();
   state.passCode = pass;
   document.getElementById('host-pass-display').textContent = pass;
-  document.getElementById('host-conn-status').textContent = 'サーバー接続中...';
+  document.getElementById('host-conn-status').textContent = '回線をじゅんびちゅう...';
 
   if (peer) peer.destroy();
   peer = new Peer(ROOM_PREFIX + pass, PEER_CONFIG);
 
   peer.on('open', (id) => {
     state.myId = id;
-    document.getElementById('host-conn-status').textContent = '🟢 待機OK（4G/5G/Wi-Fi対応）';
+    document.getElementById('host-conn-status').textContent = '🟢 じゅんびOK！';
     updateHostPlayerList();
   });
 
   peer.on('error', (err) => {
     if (err.type === 'unavailable-id') {
-      // 4桁PASSが偶然被っていた場合は再生成
       initHostPeer();
     } else {
-      document.getElementById('host-conn-status').textContent = '⚠️ 通信エラー: ' + err.type;
+      document.getElementById('host-conn-status').textContent = '⚠️ つうしんエラー: ' + err.type;
     }
   });
 
@@ -825,7 +913,7 @@ function initHostPeer() {
 
 function confirmHostName() {
   const name = document.getElementById('host-name-input').value.trim();
-  if (!name) return alert('プレイヤー名を入力してください');
+  if (!name) return alert('なまえをいれてね');
   state.myName = name;
 
   const existing = state.players.find(p => p.id === state.myId);
@@ -840,7 +928,7 @@ function confirmHostName() {
 function handleHostReceiveData(conn, data) {
   if (data.type === 'JOIN_REQUEST') {
     if (state.players.length >= state.maxPlayers) {
-      conn.send({ type: 'JOIN_REJECTED', reason: '満員です' });
+      conn.send({ type: 'JOIN_REJECTED', reason: 'まんいんです' });
       return;
     }
     const exists = state.players.find(p => p.id === conn.peer);
@@ -892,7 +980,7 @@ function updateHostPlayerList() {
   state.players.forEach(p => {
     const li = document.createElement('li');
     li.className = 'player-item';
-    li.innerHTML = `<span>${p.isHost ? '👮‍♂️' : '🕵️'} ${escapeHtml(p.name)}</span><span style="font-size:0.75rem; color:#4ade80;">READY</span>`;
+    li.innerHTML = `<span>${p.isHost ? '👮‍♂️' : '🕵️'} ${escapeHtml(p.name)}</span><span style="font-size:0.75rem; color:#4ade80;">OK</span>`;
     ul.appendChild(li);
   });
 
@@ -917,22 +1005,22 @@ function showGuestSetup() {
 function connectToHost() {
   const name = document.getElementById('guest-name-input').value.trim();
   const pass = document.getElementById('guest-pass-input').value.trim();
-  if (!name) return alert('プレイヤー名を入力してください');
-  if (!/^\d{4}$/.test(pass)) return alert('4桁の数字を入力してください');
+  if (!name) return alert('なまえをいれてね');
+  if (!/^\d{4}$/.test(pass)) return alert('4けたのすうじをいれてね');
 
   state.myName = name;
   state.passCode = pass;
   const statusEl = document.getElementById('guest-status-msg');
   const btn = document.getElementById('btn-guest-connect');
   btn.disabled = true;
-  statusEl.textContent = '🔄 捜査本部へ回線接続中...';
+  statusEl.textContent = '🔄 へやにつなぎちゅう...';
 
   if (peer) peer.destroy();
   peer = new Peer(PEER_CONFIG);
 
   let connectTimeout = setTimeout(() => {
     btn.disabled = false;
-    statusEl.textContent = '⚠️ 接続タイムアウト。PASSを確認して再度お試しください。';
+    statusEl.textContent = '⚠️ つながらなかったよ。PASSをたしかめてね。';
   }, 15000);
 
   peer.on('open', (id) => {
@@ -949,7 +1037,7 @@ function connectToHost() {
     });
 
     hostConn.on('close', () => {
-      alert('ホストとの接続が切断されました');
+      alert('ホストとのつうしんがきれたよ');
       location.reload();
     });
   });
@@ -957,7 +1045,7 @@ function connectToHost() {
   peer.on('error', (err) => {
     clearTimeout(connectTimeout);
     btn.disabled = false;
-    statusEl.textContent = '⚠️ 接続失敗（PASS違いまたは電波状況）: ' + err.type;
+    statusEl.textContent = '⚠️ せつぞくしっぱい: ' + err.type;
   });
 }
 
@@ -973,7 +1061,8 @@ function handleGuestReceiveData(data) {
   else if (data.type === 'LOBBY_UPDATE') {
     state.players = data.players;
     state.maxPlayers = data.maxPlayers;
-    document.getElementById('guest-lobby-count').textContent = `参加状況: ${state.players.length} / ${state.maxPlayers}`;
+    document.getElementById('guest-lobby-count').innerHTML =
+      `さんかにんずう: ${state.players.length} / ${state.maxPlayers}<ruby>人<rt>にん</rt></ruby>`;
     const ul = document.getElementById('guest-player-list');
     ul.innerHTML = '';
     state.players.forEach(p => {
@@ -1030,7 +1119,7 @@ function hostStartRoulettePhase() {
 
 function enterRouletteScreen() {
   showScreen('screen-roulette');
-  document.getElementById('roulette-sub').textContent = 'お題ルーレット待機中...';
+  document.getElementById('roulette-sub').innerHTML = 'お<ruby>題<rt>だい</rt></ruby>ルーレット<ruby>待機中<rt>たいきちゅう</rt></ruby>...';
   document.getElementById('roulette-text').textContent = '？？？';
   document.getElementById('roulette-text').className = 'roulette-word';
 
@@ -1050,7 +1139,6 @@ function spinRoulette() {
   broadcastToGuests({ type: 'ROULETTE_SPINNING' });
   animateRouletteVisual();
 
-  // ランダムでお題とオオカミ1名を決定
   const chosenTopic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
   const randomPlayer = state.players[Math.floor(Math.random() * state.players.length)];
 
@@ -1070,7 +1158,7 @@ function spinRoulette() {
 function animateRouletteVisual() {
   const sub = document.getElementById('roulette-sub');
   const wordEl = document.getElementById('roulette-text');
-  sub.textContent = 'ルーレット回転中...';
+  sub.innerHTML = 'ルーレット<ruby>回転中<rt>かいてんちゅう</rt></ruby>...';
   let idx = 0;
   const timer = setInterval(() => {
     wordEl.textContent = TOPICS[idx % TOPICS.length];
@@ -1085,13 +1173,12 @@ function showRoleAndTopicResult() {
   const isWolf = (state.myId === state.wolfId);
 
   if (isWolf) {
-    // オオカミ専用演出（シェイク＋稲妻）
     triggerShakeAndLightning();
-    sub.textContent = '⚠️ 極秘任務 ⚠️';
+    sub.innerHTML = '⚠️ <ruby>秘密<rt>ひみつ</rt></ruby>のしらせ ⚠️';
     wordEl.textContent = 'あなたはオオカミです🐺';
     wordEl.className = 'wolf-alert';
   } else {
-    sub.textContent = '今回のお題は…';
+    sub.innerHTML = 'こんかいのお<ruby>題<rt>だい</rt></ruby>は…';
     wordEl.textContent = `【 ${state.currentTopic} 】`;
     wordEl.className = 'roulette-word';
   }
@@ -1116,12 +1203,11 @@ function triggerShakeAndLightning() {
 // ==========================================
 let canvas, ctx;
 let isDrawing = false;
-let currentTool = 'pen'; // 'pen' | 'eraser'
+let currentTool = 'pen';
 let penSize = 4;
 let eraserSize = 16;
 
 function startDrawingPhase() {
-  // 順番をシャッフル
   const ids = state.players.map(p => p.id);
   for (let i = ids.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -1142,9 +1228,9 @@ function setupDrawingScreen() {
   showScreen('screen-draw');
 
   const isWolf = (state.myId === state.wolfId);
-  document.getElementById('draw-topic-reminder').textContent = isWolf
-    ? '正体: オオカミ🐺'
-    : `お題: ${state.currentTopic}`;
+  document.getElementById('draw-topic-reminder').innerHTML = isWolf
+    ? 'ひみつ: オオカミ🐺'
+    : `お<ruby>題<rt>だい</rt></ruby>: ${escapeHtml(state.currentTopic)}`;
 
   initCanvas();
   updateTurnUI();
@@ -1165,7 +1251,6 @@ function initCanvas() {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, rect.width, rect.height);
 
-  // タッチ・マウスイベント登録（重複防止）
   canvas.onpointerdown = startStroke;
   canvas.onpointermove = moveStroke;
   canvas.onpointerup = endStroke;
@@ -1226,9 +1311,9 @@ function updateTurnUI() {
   const activePlayer = state.players.find(p => p.id === activePlayerId);
   const isMyTurn = (activePlayerId === state.myId);
 
-  document.getElementById('draw-turn-badge').textContent = `あなたは【${state.myName}】${myOrderIndex}番目`;
+  document.getElementById('draw-turn-badge').innerHTML =
+    `あなたは（${escapeHtml(state.myName)}）${myOrderIndex}<ruby>番目<rt>ばんめ</rt></ruby>`;
 
-  // 前の人の絵があればキャンバスに描画
   if (state.canvasDataUrl) {
     const img = new Image();
     img.onload = () => {
@@ -1246,7 +1331,8 @@ function updateTurnUI() {
     finishBtn.disabled = false;
   } else {
     overlay.style.display = 'flex';
-    document.getElementById('draw-wait-text').textContent = `${activePlayer ? activePlayer.name : ''} さんが絵を描いています...`;
+    document.getElementById('draw-wait-text').textContent =
+      `${activePlayer ? activePlayer.name : ''} さんが絵をかいています...`;
     finishBtn.disabled = true;
   }
 }
@@ -1273,7 +1359,6 @@ function advanceTurn() {
     });
     updateTurnUI();
   } else {
-    // 全員1周完了
     broadcastToGuests({
       type: 'ROUND_COMPLETE',
       image: state.canvasDataUrl
@@ -1306,7 +1391,8 @@ function enterRoundChoiceScreen() {
 function sendRoundWish(wish) {
   document.getElementById('btn-wish-more').disabled = true;
   document.getElementById('btn-wish-vote').disabled = true;
-  document.getElementById('guest-wish-sent').textContent = '希望を送信しました！ホストの決定待ち...';
+  document.getElementById('guest-wish-sent').innerHTML =
+    'おくったよ！ホストの<ruby>決定<rt>けってい</rt></ruby>をまってね...';
   hostConn.send({ type: 'ROUND_WISH', wish: wish });
 }
 
@@ -1318,7 +1404,6 @@ function updateRoundWishCounts() {
 
 function hostDecideRound(decision) {
   if (decision === 'more') {
-    // 同じキャンバス絵を引き継いで次の1周を開始
     state.currentTurnIdx = 0;
     broadcastToGuests({
       type: 'NEXT_TURN',
@@ -1340,7 +1425,8 @@ function enterVoteScreen() {
   showScreen('screen-vote');
   state.votes = {};
   state.myVote = null;
-  document.getElementById('vote-status-text').textContent = '容疑者を1名選択してください';
+  document.getElementById('vote-status-text').innerHTML =
+    'オオカミだと思う<ruby>人<rt>ひと</rt></ruby>を1<ruby>人<rt>ひとり</rt></ruby>えらんでね';
 
   const container = document.getElementById('suspect-list-container');
   container.innerHTML = '';
@@ -1349,7 +1435,7 @@ function enterVoteScreen() {
     const div = document.createElement('div');
     div.className = 'suspect-btn';
     div.id = 'suspect-' + p.id;
-    div.innerHTML = `<span>🕵️ ${escapeHtml(p.name)}</span><span>タップで指名</span>`;
+    div.innerHTML = `<span>🕵️ ${escapeHtml(p.name)}</span><span style="font-size:0.85rem; color:#94a3b8;">タップ</span>`;
     div.onclick = () => selectSuspect(p.id);
     container.appendChild(div);
   });
@@ -1364,12 +1450,13 @@ function enterVoteScreen() {
 }
 
 function selectSuspect(targetId) {
-  if (state.myVote) return; // 二重投票防止
+  if (state.myVote) return;
   state.myVote = targetId;
 
   document.querySelectorAll('.suspect-btn').forEach(el => el.classList.remove('selected'));
   document.getElementById('suspect-' + targetId).classList.add('selected');
-  document.getElementById('vote-status-text').textContent = '✅ 回答完了！全員の投票を待っています...';
+  document.getElementById('vote-status-text').innerHTML =
+    '✅ <ruby>回答完了<rt>かいとうかんりょう</rt></ruby>！みんなをまっているよ...';
 
   if (state.role === 'host') {
     state.votes[state.myId] = targetId;
@@ -1381,7 +1468,8 @@ function selectSuspect(targetId) {
 
 function checkAllVotesReceived() {
   const count = Object.keys(state.votes).length;
-  document.getElementById('vote-status-text').textContent = `投票状況: ${count} / ${state.players.length} 人完了`;
+  document.getElementById('vote-status-text').innerHTML =
+    `<ruby>回答<rt>かいとう</rt></ruby>: ${count} / ${state.players.length}<ruby>人<rt>にん</rt></ruby>`;
   if (count >= state.players.length) {
     document.getElementById('btn-reveal-answer').disabled = false;
   }
@@ -1414,31 +1502,28 @@ function showFinalResult(wolfId, topic) {
   topicEl.style.display = 'none';
   outcomeEl.style.display = 'none';
 
-  // 2.2秒溜めて発表
   setTimeout(() => {
-    wolfNameEl.textContent = `🐺 ${wolfPlayer ? wolfPlayer.name : '不明'} さん！`;
+    wolfNameEl.textContent = `🐺 ${wolfPlayer ? wolfPlayer.name : 'ふめい'} さん！`;
     wolfNameEl.style.display = 'block';
 
-    topicEl.textContent = `今回のお題: 【 ${topic} 】`;
+    topicEl.innerHTML = `お<ruby>題<rt>だい</rt></ruby>: 【 ${escapeHtml(topic)} 】`;
     topicEl.style.display = 'block';
 
-    // 正解判定（オオカミ自身は当てられなければ勝ち、市民はオオカミに投票していれば勝ち）
     const amIWolf = (state.myId === wolfId);
     const isCorrect = amIWolf ? (state.myVote !== wolfId) : (state.myVote === wolfId);
 
     outcomeEl.style.display = 'block';
     if (isCorrect) {
-      outcomeEl.textContent = '🎉 捜査成功！（正解）';
+      outcomeEl.innerHTML = '🎉 <ruby>大正解<rt>だいせいかい</rt></ruby>！';
       outcomeEl.style.color = '#facc15';
       startFireworksEffect();
     } else {
-      outcomeEl.textContent = '⚡ 捜査失敗…（不正解）';
+      outcomeEl.innerHTML = '⚡ ざんねん…（<ruby>不正解<rt>ふせいかい</rt></ruby>）';
       outcomeEl.style.color = '#38bdf8';
       triggerShakeAndLightning();
       startRainEffect();
     }
 
-    // 再戦UI表示
     if (state.role === 'host') {
       document.getElementById('host-rematch-box').style.display = 'block';
       updateRematchCounts();
@@ -1454,8 +1539,8 @@ function showFinalResult(wolfId, topic) {
 function sendRematchWish(wish) {
   document.getElementById('btn-guest-rematch').disabled = true;
   document.getElementById('btn-guest-quit').disabled = true;
-  document.getElementById('guest-rematch-status').textContent =
-    wish === 'rematch' ? '再戦希望を送信しました！' : '終了を選択しました。';
+  document.getElementById('guest-rematch-status').innerHTML =
+    wish === 'rematch' ? 'もういっかいあそぶをおくったよ！' : 'おわるをえらんだよ。';
   hostConn.send({ type: 'REMATCH_WISH', wish: wish });
 }
 
@@ -1463,21 +1548,18 @@ function updateRematchCounts() {
   const entries = Object.entries(state.rematchWishes);
   const yesGuests = entries.filter(([, w]) => w === 'rematch').length;
   const noGuests = entries.filter(([, w]) => w === 'quit').length;
-
-  // ホスト自身(1人) + 再戦希望ゲスト数
   const totalRemaining = 1 + yesGuests;
 
   document.getElementById('rematch-yes-count').textContent = yesGuests;
   document.getElementById('rematch-no-count').textContent = noGuests;
-  document.getElementById('rematch-calc-info').textContent =
-    `ホスト含む再戦参加予定: ${totalRemaining}名（3名以上で再戦可能）`;
+  document.getElementById('rematch-calc-info').innerHTML =
+    `つぎに<ruby>遊<rt>あそ</rt></ruby>ぶ<ruby>人数<rt>にんずう</rt></ruby>: ${totalRemaining}<ruby>人<rt>にん</rt></ruby>（3<ruby>人<rt>にん</rt></ruby>いじょうで<ruby>再戦<rt>さいせん</rt></ruby>できるよ）`;
 
   document.getElementById('btn-host-rematch-start').disabled = (totalRemaining < 3);
 }
 
 function hostExecuteRematch() {
   stopFxCanvas();
-  // 終了を選んだゲストを除外
   const quitIds = Object.entries(state.rematchWishes)
     .filter(([, w]) => w === 'quit')
     .map(([id]) => id);
