@@ -27,13 +27,19 @@
     margin: 0;
     padding: 0;
     width: 100%;
-    height: 100dvh;
+    height: 100%;
     background-color: var(--bg-dark);
     color: var(--text-main);
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
     overflow: hidden;
     touch-action: manipulation;
+    position: fixed;
+    inset: 0;
+    overscroll-behavior: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
   }
+  input { -webkit-user-select: text; user-select: text; }
 
   /* ふりがな（ruby）の見た目を調整 */
   ruby {
@@ -70,7 +76,7 @@
     flex-direction: column;
     width: 100%;
     max-width: 500px;
-    height: 100dvh;
+    height: 100%;
     margin: 0 auto;
     background: var(--bg-dark);
     position: relative;
@@ -83,6 +89,7 @@
     flex: 1;
     padding: 14px 16px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     position: relative;
     z-index: 2;
   }
@@ -301,13 +308,18 @@
     font-weight: bold;
     flex-shrink: 0;
     gap: 6px;
+    margin-right: 44px;
   }
 
   .canvas-container {
     flex: 1;
+    min-height: 0;
     width: 100%;
     margin: 8px 0;
-    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #cbd5e1;
     border-radius: 10px;
     border: 3px solid var(--police-gold);
     position: relative;
@@ -316,9 +328,9 @@
   }
 
   canvas#draw-canvas {
-    width: 100%;
-    height: 100%;
+    background: #fff;
     display: block;
+    flex-shrink: 0;
     touch-action: none;
   }
 
@@ -454,6 +466,12 @@
     border-color: var(--police-red);
     background: rgba(220, 38, 38, 0.25);
   }
+  .sound-btn {
+    position: absolute; top: 12px; right: 10px; z-index: 50;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 2px solid var(--police-gold); background: rgba(17,24,39,0.9);
+    color: #fff; font-size: 1.05rem; padding: 0; cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -463,6 +481,7 @@
 
 <div class="app-wrapper" id="app-root">
   <div class="siren-bar"></div>
+  <button id="btn-sound" class="sound-btn" data-nosound onclick="toggleSound()">🔊</button>
 
   <!-- ① タイトル画面 -->
   <div id="screen-title" class="screen active" onclick="goMenu()">
@@ -696,8 +715,9 @@
         <div>🔄 もう1<ruby>周<rt>しゅう</rt></ruby>: <span id="count-wish-more" style="color:#38bdf8;">0</span><ruby>人<rt>にん</rt></ruby></div>
         <div>🚨 <ruby>回答<rt>かいとう</rt></ruby>へ: <span id="count-wish-vote" style="color:#f87171;">0</span><ruby>人<rt>にん</rt></ruby></div>
       </div>
-      <button class="btn" onclick="hostDecideRound('more')">もう1<ruby>周<rt>しゅう</rt></ruby>する</button>
-      <button class="btn btn-red" onclick="hostDecideRound('vote')">
+      <div id="wish-pending-text" style="text-align:center; font-size:0.85rem; color:#38bdf8; margin-bottom:8px;"></div>
+      <button class="btn" id="btn-decide-more" disabled onclick="hostDecideRound('more')">もう1<ruby>周<rt>しゅう</rt></ruby>する</button>
+      <button class="btn btn-red" id="btn-decide-vote" disabled onclick="hostDecideRound('vote')">
         <ruby>回答<rt>かいとう</rt></ruby>（<ruby>投票<rt>とうひょう</rt></ruby>）にすすむ
       </button>
     </div>
@@ -730,6 +750,7 @@
       <div id="result-drumroll" style="font-size:1.55rem; font-weight:900;">オオカミは・・・！</div>
       <div id="result-wolf-name" style="font-size:2.1rem; font-weight:900; color:var(--police-red); margin:10px 0; display:none;"></div>
       <div id="result-topic-reveal" style="font-size:1rem; color:var(--police-gold); display:none;"></div>
+      <div id="result-votes-info" style="font-size:0.85rem; color:var(--text-sub); margin-top:6px; display:none;"></div>
       <div id="result-personal-outcome" style="font-size:1.25rem; font-weight:900; margin-top:10px; display:none;"></div>
     </div>
 
@@ -845,15 +866,33 @@ let state = {
   roundWishes: {},
   votes: {},
   myVote: null,
-  rematchWishes: {}
+  rematchWishes: {},
+  phase: 'lobby'
 };
 
 let peer = null;
 let hostConn = null;
+let leaving = false;
+
+function safeSend(conn, data) {
+  try { if (conn && conn.open) conn.send(data); } catch (e) { console.warn(e); }
+}
+function sendHost(data) { safeSend(hostConn, data); }
+
+// iPhoneで描画中に画面がスクロール/縮小しないようにする
+document.addEventListener('touchmove', (e) => {
+  const t = e.target;
+  if (t.closest && (t.closest('#canvas-wrapper') || t.closest('#screen-draw') || !t.closest('.screen'))) {
+    e.preventDefault();
+  }
+}, { passive: false });
+['gesturestart', 'gesturechange'].forEach(ev =>
+  document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  audioOnScreen(id);
 }
 
 function goMenu() {
@@ -888,6 +927,8 @@ function initHostPeer() {
 
   peer.on('open', (id) => {
     state.myId = id;
+    const hp = state.players.find(p => p.isHost);
+    if (hp) hp.id = id;
     document.getElementById('host-conn-status').textContent = '🟢 じゅんびOK！';
     updateHostPlayerList();
   });
@@ -900,20 +941,21 @@ function initHostPeer() {
     }
   });
 
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+
   peer.on('connection', (conn) => {
     conn.on('open', () => {
       conn.on('data', (data) => handleHostReceiveData(conn, data));
     });
-    conn.on('close', () => {
-      state.players = state.players.filter(p => p.id !== conn.peer);
-      broadcastLobbyState();
-    });
+    conn.on('close', () => onGuestLeft(conn));
+    conn.on('error', () => onGuestLeft(conn));
   });
 }
 
 function confirmHostName() {
   const name = document.getElementById('host-name-input').value.trim();
   if (!name) return alert('なまえをいれてね');
+  if (!state.myId) return alert('じゅんびちゅうだよ。ちょっとまってね');
   state.myName = name;
 
   const existing = state.players.find(p => p.id === state.myId);
@@ -925,33 +967,67 @@ function confirmHostName() {
   broadcastLobbyState();
 }
 
+function onGuestLeft(conn) {
+  if (conn._intentional || conn._gone) return;
+  conn._gone = true;
+  const p = state.players.find(x => x.id === conn.peer);
+  if (!p) return;
+  if (state.phase === 'lobby') {
+    state.players = state.players.filter(x => x.id !== conn.peer);
+    broadcastLobbyState();
+  } else if (state.phase === 'result') {
+    state.players = state.players.filter(x => x.id !== conn.peer);
+    delete state.rematchWishes[conn.peer];
+    broadcastLobbyState();
+    updateRematchCounts();
+  } else {
+    abortGame(p.name + ' さんがいなくなったよ。ゲームをおわります');
+  }
+}
+
+function abortGame(msg) {
+  broadcastToGuests({ type: 'ABORT', reason: msg });
+  leaving = true;
+  setTimeout(() => { alert(msg); location.reload(); }, 300);
+}
+
 function handleHostReceiveData(conn, data) {
+  if (!data || !data.type) return;
+  const pid = conn.peer;
   if (data.type === 'JOIN_REQUEST') {
-    if (state.players.length >= state.maxPlayers) {
-      conn.send({ type: 'JOIN_REJECTED', reason: 'まんいんです' });
+    if (state.phase !== 'lobby') {
+      safeSend(conn, { type: 'JOIN_REJECTED', reason: 'もうゲームがはじまっているよ' });
       return;
     }
-    const exists = state.players.find(p => p.id === conn.peer);
-    if (!exists) {
-      state.players.push({ id: conn.peer, name: data.name, isHost: false, conn: conn });
+    if (state.players.length >= state.maxPlayers && !state.players.find(p => p.id === pid)) {
+      safeSend(conn, { type: 'JOIN_REJECTED', reason: 'まんいんです' });
+      return;
     }
-    conn.send({ type: 'JOIN_ACCEPTED' });
+    const exists = state.players.find(p => p.id === pid);
+    if (!exists) {
+      state.players.push({ id: pid, name: data.name, isHost: false, conn: conn });
+    }
+    safeSend(conn, { type: 'JOIN_ACCEPTED' });
     broadcastLobbyState();
   }
   else if (data.type === 'DRAW_DONE') {
+    if (state.phase !== 'draw' || state.turnOrder[state.currentTurnIdx] !== pid) return;
     state.canvasDataUrl = data.image;
     advanceTurn();
   }
   else if (data.type === 'ROUND_WISH') {
-    state.roundWishes[conn.peer] = data.wish;
+    if (state.phase !== 'choice' || !['more', 'vote'].includes(data.wish)) return;
+    state.roundWishes[pid] = data.wish;
     updateRoundWishCounts();
   }
   else if (data.type === 'CAST_VOTE') {
-    state.votes[conn.peer] = data.targetId;
+    if (state.phase !== 'vote' || state.votes[pid]) return;
+    state.votes[pid] = data.targetId;
     checkAllVotesReceived();
   }
   else if (data.type === 'REMATCH_WISH') {
-    state.rematchWishes[conn.peer] = data.wish;
+    if (state.phase !== 'result' || !['rematch', 'quit'].includes(data.wish)) return;
+    state.rematchWishes[pid] = data.wish;
     updateRematchCounts();
   }
 }
@@ -959,7 +1035,7 @@ function handleHostReceiveData(conn, data) {
 function broadcastToGuests(payload) {
   state.players.forEach(p => {
     if (!p.isHost && p.conn && p.conn.open) {
-      p.conn.send(payload);
+      safeSend(p.conn, payload);
     }
   });
 }
@@ -1037,7 +1113,7 @@ function connectToHost() {
     });
 
     hostConn.on('close', () => {
-      alert('ホストとのつうしんがきれたよ');
+      if (!leaving) { leaving = true; alert('ホストとのつうしんがきれたよ'); }
       location.reload();
     });
   });
@@ -1092,6 +1168,10 @@ function handleGuestReceiveData(data) {
   else if (data.type === 'NEXT_TURN') {
     state.currentTurnIdx = data.currentTurnIdx;
     state.canvasDataUrl = data.image;
+    // ★バグ修正：「もう1周」のとき、ゲストが選択画面のまま固まっていた
+    if (!document.getElementById('screen-draw').classList.contains('active')) {
+      enterDrawScreen(false);
+    }
     updateTurnUI();
   }
   else if (data.type === 'ROUND_COMPLETE') {
@@ -1102,9 +1182,15 @@ function handleGuestReceiveData(data) {
     enterVoteScreen();
   }
   else if (data.type === 'REVEAL_RESULT') {
-    showFinalResult(data.wolfId, data.topic);
+    showFinalResult(data.wolfId, data.topic, data.votes);
   }
   else if (data.type === 'FORCE_TITLE') {
+    leaving = true;
+    location.reload();
+  }
+  else if (data.type === 'ABORT') {
+    leaving = true;
+    alert(data.reason || 'ゲームをおわります');
     location.reload();
   }
 }
@@ -1113,6 +1199,7 @@ function handleGuestReceiveData(data) {
 // 4. ③ お題ルーレット＆オオカミ演出
 // ==========================================
 function hostStartRoulettePhase() {
+  state.phase = 'roulette';
   broadcastToGuests({ type: 'GOTO_ROULETTE' });
   enterRouletteScreen();
 }
@@ -1173,6 +1260,7 @@ function showRoleAndTopicResult() {
   const isWolf = (state.myId === state.wolfId);
 
   if (isWolf) {
+    playSe('se_wolf');
     triggerShakeAndLightning();
     sub.innerHTML = '⚠️ <ruby>秘密<rt>ひみつ</rt></ruby>のしらせ ⚠️';
     wordEl.textContent = 'あなたはオオカミです🐺';
@@ -1201,11 +1289,14 @@ function triggerShakeAndLightning() {
 // ==========================================
 // 5. ④ お絵描きキャンバス＆ターン進行
 // ==========================================
+const LW = 360, LH = 480, CS = 2;   // 全員共通の論理サイズ（端末が違っても絵が歪まない）
 let canvas, ctx;
-let isDrawing = false;
+let isDrawing = false, activePointer = null, lastPos = null;
 let currentTool = 'pen';
 let penSize = 4;
 let eraserSize = 16;
+let canvasBound = false;
+let loadToken = 0;
 
 function startDrawingPhase() {
   const ids = state.players.map(p => p.id);
@@ -1216,76 +1307,113 @@ function startDrawingPhase() {
   state.turnOrder = ids;
   state.currentTurnIdx = 0;
   state.canvasDataUrl = null;
+  state.phase = 'draw';
 
-  broadcastToGuests({
-    type: 'START_DRAW_PHASE',
-    turnOrder: state.turnOrder
-  });
+  broadcastToGuests({ type: 'START_DRAW_PHASE', turnOrder: state.turnOrder });
   setupDrawingScreen();
 }
 
 function setupDrawingScreen() {
-  showScreen('screen-draw');
+  enterDrawScreen(true);
+  updateTurnUI();
+}
 
+function enterDrawScreen(reset) {
+  showScreen('screen-draw');
   const isWolf = (state.myId === state.wolfId);
   document.getElementById('draw-topic-reminder').innerHTML = isWolf
     ? 'ひみつ: オオカミ🐺'
     : `お<ruby>題<rt>だい</rt></ruby>: ${escapeHtml(state.currentTopic)}`;
-
-  initCanvas();
-  updateTurnUI();
+  if (reset || !canvas) initCanvas();
+  fitCanvas();
+  requestAnimationFrame(fitCanvas);
 }
 
 function initCanvas() {
   canvas = document.getElementById('draw-canvas');
-  const wrapper = document.getElementById('canvas-wrapper');
-  const dpr = window.devicePixelRatio || 1;
-  const rect = wrapper.getBoundingClientRect();
-
-  canvas.width = rect.width * dpr;
-  canvas.height = rect.height * dpr;
+  canvas.width = LW * CS;
+  canvas.height = LH * CS;
   ctx = canvas.getContext('2d');
-  ctx.scale(dpr, dpr);
+  ctx.setTransform(CS, 0, 0, CS, 0, 0);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, rect.width, rect.height);
+  ctx.fillRect(0, 0, LW, LH);
+  isDrawing = false;
 
-  canvas.onpointerdown = startStroke;
-  canvas.onpointermove = moveStroke;
-  canvas.onpointerup = endStroke;
-  canvas.onpointercancel = endStroke;
+  if (!canvasBound) {
+    canvasBound = true;
+    canvas.addEventListener('pointerdown', startStroke);
+    canvas.addEventListener('pointermove', moveStroke);
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
+    // iPhoneで上→下になぞると画面ごと動いてしまうのを防ぐ
+    const wrap = document.getElementById('canvas-wrapper');
+    ['touchstart', 'touchmove'].forEach(t =>
+      wrap.addEventListener(t, e => e.preventDefault(), { passive: false }));
+    window.addEventListener('resize', fitCanvas);
+    window.addEventListener('orientationchange', () => setTimeout(fitCanvas, 300));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fitCanvas);
+  }
+}
+
+function fitCanvas() {
+  const w = document.getElementById('canvas-wrapper');
+  if (!w || !canvas) return;
+  const cw = w.clientWidth, ch = w.clientHeight;
+  if (cw <= 0 || ch <= 0) return;
+  const s = Math.min(cw / LW, ch / LH);
+  canvas.style.width = Math.floor(LW * s) + 'px';
+  canvas.style.height = Math.floor(LH * s) + 'px';
 }
 
 function getPos(e) {
-  const rect = canvas.getBoundingClientRect();
-  return {
-    x: e.clientX - rect.left,
-    y: e.clientY - rect.top
-  };
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * LW / r.width, y: (e.clientY - r.top) * LH / r.height };
+}
+
+function applyBrush() {
+  const er = (currentTool === 'eraser');
+  ctx.strokeStyle = er ? '#ffffff' : '#0f172a';
+  ctx.fillStyle = ctx.strokeStyle;
+  ctx.lineWidth = er ? eraserSize : penSize;
 }
 
 function startStroke(e) {
-  if (state.turnOrder[state.currentTurnIdx] !== state.myId) return;
+  if (state.turnOrder[state.currentTurnIdx] !== state.myId || isDrawing) return;
+  e.preventDefault();
   isDrawing = true;
-  const pos = getPos(e);
+  activePointer = e.pointerId;
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  lastPos = getPos(e);
+  applyBrush();
   ctx.beginPath();
-  ctx.moveTo(pos.x, pos.y);
+  ctx.arc(lastPos.x, lastPos.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(lastPos.x, lastPos.y);
 }
 
 function moveStroke(e) {
-  if (!isDrawing) return;
-  const pos = getPos(e);
-  ctx.strokeStyle = (currentTool === 'eraser') ? '#ffffff' : '#0f172a';
-  ctx.lineWidth = (currentTool === 'eraser') ? eraserSize : penSize;
-  ctx.lineTo(pos.x, pos.y);
-  ctx.stroke();
+  if (!isDrawing || e.pointerId !== activePointer) return;
+  e.preventDefault();
+  applyBrush();
+  const evs = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+  evs.forEach(ev => {
+    const p = getPos(ev);
+    const mid = { x: (lastPos.x + p.x) / 2, y: (lastPos.y + p.y) / 2 };
+    ctx.quadraticCurveTo(lastPos.x, lastPos.y, mid.x, mid.y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(mid.x, mid.y);
+    lastPos = p;
+  });
 }
 
-function endStroke() {
-  if (!isDrawing) return;
+function endStroke(e) {
+  if (!isDrawing || (e && e.pointerId !== activePointer)) return;
   isDrawing = false;
-  ctx.closePath();
+  ctx.beginPath();
 }
 
 function selectTool(tool) {
@@ -1314,30 +1442,38 @@ function updateTurnUI() {
   document.getElementById('draw-turn-badge').innerHTML =
     `あなたは（${escapeHtml(state.myName)}）${myOrderIndex}<ruby>番目<rt>ばんめ</rt></ruby>`;
 
+  const overlay = document.getElementById('draw-wait-overlay');
+  const finishBtn = document.getElementById('btn-finish-turn');
+  finishBtn.disabled = true;
+  overlay.style.display = 'flex';
+  document.getElementById('draw-wait-text').textContent = isMyTurn
+    ? 'じゅんびちゅう...'
+    : `${activePlayer ? activePlayer.name : ''} さんが絵をかいています...`;
+
+  // 前の人の絵を読み込み終わってから自分の番を開始（途中で描いて消えるのを防ぐ）
+  const token = ++loadToken;
+  const ready = () => {
+    if (token !== loadToken || !isMyTurn) return;
+    overlay.style.display = 'none';
+    finishBtn.disabled = false;
+  };
   if (state.canvasDataUrl) {
     const img = new Image();
     img.onload = () => {
-      const rect = document.getElementById('canvas-wrapper').getBoundingClientRect();
-      ctx.drawImage(img, 0, 0, rect.width, rect.height);
+      if (token !== loadToken) return;
+      ctx.drawImage(img, 0, 0, LW, LH);
+      ready();
     };
+    img.onerror = ready;
     img.src = state.canvasDataUrl;
-  }
-
-  const overlay = document.getElementById('draw-wait-overlay');
-  const finishBtn = document.getElementById('btn-finish-turn');
-
-  if (isMyTurn) {
-    overlay.style.display = 'none';
-    finishBtn.disabled = false;
   } else {
-    overlay.style.display = 'flex';
-    document.getElementById('draw-wait-text').textContent =
-      `${activePlayer ? activePlayer.name : ''} さんが絵をかいています...`;
-    finishBtn.disabled = true;
+    ready();
   }
 }
 
 function finishMyTurn() {
+  if (state.turnOrder[state.currentTurnIdx] !== state.myId) return;
+  endStroke();
   document.getElementById('btn-finish-turn').disabled = true;
   const dataUrl = canvas.toDataURL('image/png');
   state.canvasDataUrl = dataUrl;
@@ -1345,7 +1481,7 @@ function finishMyTurn() {
   if (state.role === 'host') {
     advanceTurn();
   } else {
-    hostConn.send({ type: 'DRAW_DONE', image: dataUrl });
+    sendHost({ type: 'DRAW_DONE', image: dataUrl });
   }
 }
 
@@ -1359,10 +1495,9 @@ function advanceTurn() {
     });
     updateTurnUI();
   } else {
-    broadcastToGuests({
-      type: 'ROUND_COMPLETE',
-      image: state.canvasDataUrl
-    });
+    state.phase = 'choice';
+    state.roundWishes = {};
+    broadcastToGuests({ type: 'ROUND_COMPLETE', image: state.canvasDataUrl });
     enterRoundChoiceScreen();
   }
 }
@@ -1373,7 +1508,6 @@ function advanceTurn() {
 function enterRoundChoiceScreen() {
   showScreen('screen-round-choice');
   document.getElementById('round-preview-img').src = state.canvasDataUrl || '';
-  state.roundWishes = {};
 
   if (state.role === 'host') {
     document.getElementById('guest-round-choice-box').style.display = 'none';
@@ -1393,26 +1527,37 @@ function sendRoundWish(wish) {
   document.getElementById('btn-wish-vote').disabled = true;
   document.getElementById('guest-wish-sent').innerHTML =
     'おくったよ！ホストの<ruby>決定<rt>けってい</rt></ruby>をまってね...';
-  hostConn.send({ type: 'ROUND_WISH', wish: wish });
+  sendHost({ type: 'ROUND_WISH', wish: wish });
 }
 
 function updateRoundWishCounts() {
   const values = Object.values(state.roundWishes);
   document.getElementById('count-wish-more').textContent = values.filter(v => v === 'more').length;
   document.getElementById('count-wish-vote').textContent = values.filter(v => v === 'vote').length;
+
+  // ホスト以外の全員が選び終わってから、ホストが最終決定できる
+  const guestCount = state.players.filter(p => !p.isHost).length;
+  const pending = Math.max(0, guestCount - values.length);
+  document.getElementById('wish-pending-text').textContent = pending > 0
+    ? `まだ ${pending}人 えらんでいるよ…`
+    : 'ぜんいんえらんだよ！ホストがきめてね';
+  document.getElementById('btn-decide-more').disabled = pending > 0;
+  document.getElementById('btn-decide-vote').disabled = pending > 0;
 }
 
 function hostDecideRound(decision) {
+  if (state.phase !== 'choice') return;
+  const guestCount = state.players.filter(p => !p.isHost).length;
+  if (Object.keys(state.roundWishes).length < guestCount) return;
+
   if (decision === 'more') {
+    state.phase = 'draw';
     state.currentTurnIdx = 0;
-    broadcastToGuests({
-      type: 'NEXT_TURN',
-      currentTurnIdx: 0,
-      image: state.canvasDataUrl
-    });
-    showScreen('screen-draw');
+    broadcastToGuests({ type: 'NEXT_TURN', currentTurnIdx: 0, image: state.canvasDataUrl });
+    enterDrawScreen(false);
     updateTurnUI();
   } else {
+    state.phase = 'vote';
     broadcastToGuests({ type: 'GOTO_VOTE' });
     enterVoteScreen();
   }
@@ -1462,7 +1607,7 @@ function selectSuspect(targetId) {
     state.votes[state.myId] = targetId;
     checkAllVotesReceived();
   } else {
-    hostConn.send({ type: 'CAST_VOTE', targetId: targetId });
+    sendHost({ type: 'CAST_VOTE', targetId: targetId });
   }
 }
 
@@ -1479,28 +1624,42 @@ function checkAllVotesReceived() {
 // 8. ⑦ 結果発表（花火 / 雨＆稲妻）＆再戦処理
 // ==========================================
 function hostRevealResult() {
+  state.phase = 'result';
   broadcastToGuests({
     type: 'REVEAL_RESULT',
     wolfId: state.wolfId,
-    topic: state.currentTopic
+    topic: state.currentTopic,
+    votes: state.votes
   });
-  showFinalResult(state.wolfId, state.currentTopic);
+  showFinalResult(state.wolfId, state.currentTopic, state.votes);
 }
 
-function showFinalResult(wolfId, topic) {
-  showScreen('screen-result');
+function showFinalResult(wolfId, topic, votes) {
+  showScreen('screen-result');   // ← ここで「正解発表BGM」が流れる
   state.rematchWishes = {};
+  stopFxCanvas();
+  document.getElementById('host-rematch-box').style.display = 'none';
+  document.getElementById('guest-rematch-box').style.display = 'none';
 
   const wolfPlayer = state.players.find(p => p.id === wolfId);
   const drumEl = document.getElementById('result-drumroll');
   const wolfNameEl = document.getElementById('result-wolf-name');
   const topicEl = document.getElementById('result-topic-reveal');
+  const votesEl = document.getElementById('result-votes-info');
   const outcomeEl = document.getElementById('result-personal-outcome');
 
   drumEl.textContent = 'オオカミは・・・！';
   wolfNameEl.style.display = 'none';
   topicEl.style.display = 'none';
+  votesEl.style.display = 'none';
   outcomeEl.style.display = 'none';
+
+  // オオカミが「最多得票」ならつかまった
+  const tally = {};
+  Object.values(votes || {}).forEach(t => { tally[t] = (tally[t] || 0) + 1; });
+  const wolfVotes = tally[wolfId] || 0;
+  const maxOther = Math.max(0, ...Object.entries(tally).filter(([id]) => id !== wolfId).map(([, n]) => n));
+  const caught = wolfVotes > 0 && wolfVotes > maxOther;
 
   setTimeout(() => {
     wolfNameEl.textContent = `🐺 ${wolfPlayer ? wolfPlayer.name : 'ふめい'} さん！`;
@@ -1509,17 +1668,22 @@ function showFinalResult(wolfId, topic) {
     topicEl.innerHTML = `お<ruby>題<rt>だい</rt></ruby>: 【 ${escapeHtml(topic)} 】`;
     topicEl.style.display = 'block';
 
+    votesEl.textContent = `オオカミへの票: ${wolfVotes}票 ${caught ? '（つかまった！）' : '（にげきった！）'}`;
+    votesEl.style.display = 'block';
+
     const amIWolf = (state.myId === wolfId);
-    const isCorrect = amIWolf ? (state.myVote !== wolfId) : (state.myVote === wolfId);
+    const isCorrect = amIWolf ? !caught : (state.myVote === wolfId);
 
     outcomeEl.style.display = 'block';
     if (isCorrect) {
       outcomeEl.innerHTML = '🎉 <ruby>大正解<rt>だいせいかい</rt></ruby>！';
       outcomeEl.style.color = '#facc15';
+      setBgm('bgm_correct', true);
       startFireworksEffect();
     } else {
       outcomeEl.innerHTML = '⚡ ざんねん…（<ruby>不正解<rt>ふせいかい</rt></ruby>）';
       outcomeEl.style.color = '#38bdf8';
+      setBgm('bgm_wrong', true);
       triggerShakeAndLightning();
       startRainEffect();
     }
@@ -1541,7 +1705,7 @@ function sendRematchWish(wish) {
   document.getElementById('btn-guest-quit').disabled = true;
   document.getElementById('guest-rematch-status').innerHTML =
     wish === 'rematch' ? 'もういっかいあそぶをおくったよ！' : 'おわるをえらんだよ。';
-  hostConn.send({ type: 'REMATCH_WISH', wish: wish });
+  sendHost({ type: 'REMATCH_WISH', wish: wish });
 }
 
 function updateRematchCounts() {
@@ -1549,13 +1713,17 @@ function updateRematchCounts() {
   const yesGuests = entries.filter(([, w]) => w === 'rematch').length;
   const noGuests = entries.filter(([, w]) => w === 'quit').length;
   const totalRemaining = 1 + yesGuests;
+  const guestCount = state.players.filter(p => !p.isHost).length;
+  const pending = Math.max(0, guestCount - entries.length);
 
   document.getElementById('rematch-yes-count').textContent = yesGuests;
   document.getElementById('rematch-no-count').textContent = noGuests;
   document.getElementById('rematch-calc-info').innerHTML =
-    `つぎに<ruby>遊<rt>あそ</rt></ruby>ぶ<ruby>人数<rt>にんずう</rt></ruby>: ${totalRemaining}<ruby>人<rt>にん</rt></ruby>（3<ruby>人<rt>にん</rt></ruby>いじょうで<ruby>再戦<rt>さいせん</rt></ruby>できるよ）`;
+    `つぎに<ruby>遊<rt>あそ</rt></ruby>ぶ<ruby>人数<rt>にんずう</rt></ruby>: ${totalRemaining}<ruby>人<rt>にん</rt></ruby>（3<ruby>人<rt>にん</rt></ruby>いじょうで<ruby>再戦<rt>さいせん</rt></ruby>できるよ）` +
+    (pending > 0 ? `<br>まだ ${pending}人 えらんでいるよ…` : '');
 
-  document.getElementById('btn-host-rematch-start').disabled = (totalRemaining < 3);
+  // 全員が選び終わってから再戦できる（未回答の人が取り残されないように）
+  document.getElementById('btn-host-rematch-start').disabled = (pending > 0 || totalRemaining < 3);
 }
 
 function hostExecuteRematch() {
@@ -1566,18 +1734,20 @@ function hostExecuteRematch() {
 
   state.players.forEach(p => {
     if (quitIds.includes(p.id) && p.conn) {
-      p.conn.send({ type: 'FORCE_TITLE' });
-      p.conn.close();
+      p.conn._intentional = true;
+      safeSend(p.conn, { type: 'FORCE_TITLE' });
+      setTimeout(() => { try { p.conn.close(); } catch (e) {} }, 400);
     }
   });
 
   state.players = state.players.filter(p => !quitIds.includes(p.id));
+  broadcastLobbyState();   // ★残ったゲストの参加者リストも更新（投票画面に抜けた人が出ないように）
   hostStartRoulettePhase();
 }
 
 function hostQuitAll() {
   broadcastToGuests({ type: 'FORCE_TITLE' });
-  setTimeout(() => location.reload(), 200);
+  setTimeout(() => location.reload(), 300);
 }
 
 // ==========================================
@@ -1678,6 +1848,202 @@ function startRainEffect() {
 function escapeHtml(str) {
   return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
+
+// ==========================================
+// 10. サウンド（BGM / 効果音）
+//  ・Web Audio APIで再生 → iPhoneのマナーモードでは鳴りません
+//  ・音声ファイルはこのHTMLと同じ場所の audio フォルダに置いてください
+// ==========================================
+const AUDIO_FILES = {
+  bgm_title:   'audio/bgm_title.mp3',    // ① タイトル〜ゲーム開始前
+  bgm_game1:   'audio/bgm_game1.mp3',    // ② ゲーム中（ランダム）
+  bgm_game2:   'audio/bgm_game2.mp3',
+  bgm_think1:  'audio/bgm_think1.mp3',   // ③ 回答（シンキングタイム）（ランダム）
+  bgm_think2:  'audio/bgm_think2.mp3',
+  bgm_reveal:  'audio/bgm_reveal.mp3',   // ④ 正解発表時
+  bgm_correct: 'audio/bgm_correct.mp3',  // ⑤ 正解者用
+  bgm_wrong:   'audio/bgm_wrong.mp3',    // ⑥ 不正解者用
+  se_wolf:     'audio/se_wolf.mp3',      // 効果音① オオカミに選ばれたとき
+  se_tap:      'audio/se_tap.mp3'        // 効果音② その他のタップ
+};
+const GAME_BGMS = ['bgm_game1', 'bgm_game2'];
+const THINK_BGMS = ['bgm_think1', 'bgm_think2'];
+const BGM_VOLUME = 0.7, SE_VOLUME = 1.0, BGM_CACHE_MAX = 5;
+
+let actx = null, masterGain = null, audioUnlocked = false, soundOn = true;
+let bgmWanted = null, bgmCur = null, bgmToken = 0;
+let gameBgmKey = null, thinkBgmKey = null;
+const bufferCache = new Map();
+const loadingMap = new Map();
+
+try { soundOn = localStorage.getItem('pw_sound') !== 'off'; } catch (e) {}
+// iOS: マナーモードに従う（ambient）
+try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+
+function getCtx() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    actx = new AC();
+    masterGain = actx.createGain();
+    masterGain.gain.value = soundOn ? 1 : 0;
+    masterGain.connect(actx.destination);
+  }
+  return actx;
+}
+
+function loadBuffer(key) {
+  if (bufferCache.has(key)) {
+    const b = bufferCache.get(key);
+    bufferCache.delete(key); bufferCache.set(key, b);
+    return Promise.resolve(b);
+  }
+  if (loadingMap.has(key)) return loadingMap.get(key);
+  const url = AUDIO_FILES[key];
+  if (!url || !getCtx()) return Promise.resolve(null);
+  const p = fetch(url)
+    .then(r => { if (!r.ok) throw new Error('load'); return r.arrayBuffer(); })
+    .then(ab => new Promise((res, rej) => actx.decodeAudioData(ab, res, rej)))
+    .then(buf => { bufferCache.set(key, buf); loadingMap.delete(key); trimCache(); return buf; })
+    .catch(() => { loadingMap.delete(key); return null; });
+  loadingMap.set(key, p);
+  return p;
+}
+
+function trimCache() {
+  const keys = [...bufferCache.keys()].filter(k => k.startsWith('bgm_'));
+  while (keys.length > BGM_CACHE_MAX) {
+    const k = keys.shift();
+    if (bgmCur && bgmCur.key === k) continue;
+    bufferCache.delete(k);
+  }
+}
+
+function prefetch(keys) {
+  if (!audioUnlocked) return;
+  keys.forEach(k => loadBuffer(k));
+}
+
+function playSe(key) {
+  if (!soundOn || !audioUnlocked) return;
+  loadBuffer(key).then(b => {
+    if (!b || !soundOn) return;
+    const s = actx.createBufferSource();
+    s.buffer = b;
+    const g = actx.createGain();
+    g.gain.value = SE_VOLUME;
+    s.connect(g); g.connect(masterGain);
+    s.start();
+  });
+}
+
+function stopBgm(fade) {
+  if (!bgmCur) return;
+  const { src, g } = bgmCur;
+  const t = actx.currentTime;
+  g.gain.cancelScheduledValues(t);
+  g.gain.setValueAtTime(g.gain.value, t);
+  g.gain.linearRampToValueAtTime(0, t + fade);
+  try { src.stop(t + fade + 0.05); } catch (e) {}
+  bgmCur = null;
+}
+
+function startBgm(key, buf, loop) {
+  stopBgm(0.4);
+  const t = actx.currentTime;
+  const src = actx.createBufferSource();
+  src.buffer = buf; src.loop = loop;
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(BGM_VOLUME, t + 0.5);
+  src.connect(g); g.connect(masterGain);
+  src.start(t);
+  const cur = { key, src, g };
+  bgmCur = cur;
+  src.onended = () => { if (bgmCur === cur) bgmCur = null; };
+}
+
+function setBgm(key, loop = true) {
+  bgmWanted = { key, loop };
+  applyBgm();
+}
+
+function applyBgm() {
+  if (!audioUnlocked || !bgmWanted) return;
+  const { key, loop } = bgmWanted;
+  const token = ++bgmToken;
+  if (bgmCur && bgmCur.key === key) return;
+  loadBuffer(key).then(buf => {
+    if (token !== bgmToken || !buf) return;
+    startBgm(key, buf, loop);
+  });
+}
+
+const rnd = arr => arr[Math.floor(Math.random() * arr.length)];
+
+function audioOnScreen(id) {
+  if (['screen-title', 'screen-menu', 'screen-host-lobby', 'screen-guest-lobby'].includes(id)) {
+    gameBgmKey = null; thinkBgmKey = null;
+    setBgm('bgm_title');
+  } else if (id === 'screen-roulette') {
+    gameBgmKey = rnd(GAME_BGMS); thinkBgmKey = rnd(THINK_BGMS);
+    setBgm('bgm_title');
+    prefetch([gameBgmKey]);
+  } else if (id === 'screen-draw' || id === 'screen-round-choice') {
+    if (!gameBgmKey) gameBgmKey = rnd(GAME_BGMS);
+    if (!thinkBgmKey) thinkBgmKey = rnd(THINK_BGMS);
+    setBgm(gameBgmKey);
+    prefetch([thinkBgmKey]);
+  } else if (id === 'screen-vote') {
+    setBgm(thinkBgmKey || rnd(THINK_BGMS));
+    prefetch(['bgm_reveal', 'bgm_correct', 'bgm_wrong']);
+  } else if (id === 'screen-result') {
+    setBgm('bgm_reveal', false);
+  }
+}
+
+function unlockAudio() {
+  const c = getCtx();
+  if (!c) return;
+  if (c.state !== 'running') c.resume().catch(() => {});
+  if (!audioUnlocked) {
+    audioUnlocked = true;
+    prefetch(['se_tap', 'se_wolf']);
+    applyBgm();
+  }
+}
+
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev =>
+  document.addEventListener(ev, unlockAudio, { capture: true, passive: true }));
+
+// メニュー選択などのタップ音
+document.addEventListener('click', (e) => {
+  const t = e.target.closest && e.target.closest('button, .suspect-btn, .tool-label, #screen-title');
+  if (!t || t.disabled || t.hasAttribute('data-nosound')) return;
+  playSe('se_tap');
+}, true);
+
+function updateSoundBtn() {
+  document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  try { localStorage.setItem('pw_sound', soundOn ? 'on' : 'off'); } catch (e) {}
+  unlockAudio();
+  if (masterGain) masterGain.gain.setTargetAtTime(soundOn ? 1 : 0, actx.currentTime, 0.05);
+  updateSoundBtn();
+  if (soundOn) playSe('se_tap');
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!actx) return;
+  if (document.hidden) actx.suspend().catch(() => {});
+  else if (audioUnlocked) actx.resume().catch(() => {});
+});
+
+updateSoundBtn();
+audioOnScreen('screen-title');
 </script>
 </body>
 </html>
