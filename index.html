@@ -512,10 +512,8 @@
       </div>
       <h1 class="title-main">お<ruby>絵<rt>え</rt></ruby>かき<ruby>人狼<rt>じんろう</rt></ruby></h1>
       <p style="color:var(--text-sub); font-size:0.9rem; line-height:1.6;">
-        なかまの中にまぎれた「オオカミ」をみつけよう！<br>
-        ひとりだけちがうお<ruby>題<rt>だい</rt></ruby>をもらった
-        オオカミを、
-        <ruby>絵<rt>え</rt></ruby>からみぬこう。
+        なかまの中にまぎれこんだ「オオカミ」をみつけよう！<br>
+        ひとりだけちがうお<ruby>題<rt>だい</rt></ruby>をもらったオオカミを、<ruby>絵<rt>え</rt></ruby>からみぬこう。
       </p>
     </div>
     <div class="tap-start">タップしてスタート</div>
@@ -551,13 +549,17 @@
 
     <div id="host-count-step" class="card">
       <label style="font-weight:bold; display:block; margin-bottom:10px; text-align:center;">
-        <ruby>参加<rt>さんか</rt></ruby>する<ruby>人数<rt>にんずう</rt></ruby>をえらんでね（3〜6<ruby>人<rt>にん</rt></ruby>）
+        <ruby>参加<rt>さんか</rt></ruby>する<ruby>人数<rt>にんずう</rt></ruby>をえらんでね（3〜10<ruby>人<rt>にん</rt></ruby>）。<br><span style="font-size:0.75rem; color:var(--text-sub); font-weight:normal;">3<ruby>人<rt>にん</rt></ruby>あつまればスタートできるよ</span>
       </label>
       <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:6px;">
         <button class="btn" style="margin:0; padding:12px 4px;" onclick="selectMaxPlayers(3)">3<ruby>人<rt>にん</rt></ruby></button>
         <button class="btn" style="margin:0; padding:12px 4px;" onclick="selectMaxPlayers(4)">4<ruby>人<rt>にん</rt></ruby></button>
         <button class="btn" style="margin:0; padding:12px 4px;" onclick="selectMaxPlayers(5)">5<ruby>人<rt>にん</rt></ruby></button>
         <button class="btn" style="margin:0; padding:12px 4px;" onclick="selectMaxPlayers(6)">6<ruby>人<rt>にん</rt></ruby></button>
+        <button class="btn" style="margin:0; padding:12px 4px;" onclick="selectMaxPlayers(7)">7<ruby>人<rt>にん</rt></ruby></button>
+        <button class="btn" style="margin:0; padding:12px 4px;" onclick="selectMaxPlayers(8)">8<ruby>人<rt>にん</rt></ruby></button>
+        <button class="btn" style="margin:0; padding:12px 4px;" onclick="selectMaxPlayers(9)">9<ruby>人<rt>にん</rt></ruby></button>
+        <button class="btn" style="margin:0; padding:12px 4px;" onclick="selectMaxPlayers(10)">10<ruby>人<rt>にん</rt></ruby></button>
       </div>
     </div>
 
@@ -590,6 +592,7 @@
         <ul class="player-list" id="host-player-list"></ul>
       </div>
 
+      <div style="text-align:center; font-size:0.8rem; color:var(--text-sub); margin-bottom:6px;">3<ruby>人<rt>にん</rt></ruby>いじょうあつまったらスタートできるよ</div>
       <button class="btn btn-gold" id="btn-host-start-game" disabled onclick="hostStartRoulettePhase()">
         ゲーム<ruby>開始<rt>かいし</rt></ruby>
       </button>
@@ -844,6 +847,7 @@ const PEER_CONFIG = {
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
       { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' },
       {
         urls: 'turn:openrelay.metered.ca:80',
         username: 'openrelayproject',
@@ -865,6 +869,41 @@ const PEER_CONFIG = {
 };
 
 const ROOM_PREFIX = 'POLICE-WOLF-2026-';
+
+// ★ スマホ回線(4G/5G)どうしでつながらない場合は、自前のTURNを設定してください
+//   例: Metered(https://www.metered.ca/) の無料アカウントで発行した認証情報
+//   CUSTOM_ICE_SERVERS = [{ urls: 'turn:xxxx.relay.metered.ca:443', username: '...', credential: '...' }];
+//   または TURN_API_URL に「認証情報を返すURL」を入れる（例: https://アプリ名.metered.live/api/v1/turn/credentials?apiKey=キー）
+const CUSTOM_ICE_SERVERS = [];
+const TURN_API_URL = '';
+
+let peerConfigPromise = null;
+function buildPeerConfig() {
+  if (peerConfigPromise) return peerConfigPromise;
+  peerConfigPromise = (async () => {
+    const cfg = JSON.parse(JSON.stringify(PEER_CONFIG));
+    let extra = CUSTOM_ICE_SERVERS.slice();
+    if (TURN_API_URL) {
+      try {
+        const ac = new AbortController();
+        const t = setTimeout(() => ac.abort(), 4000);
+        const r = await fetch(TURN_API_URL, { signal: ac.signal });
+        clearTimeout(t);
+        if (r.ok) { const j = await r.json(); if (Array.isArray(j)) extra = extra.concat(j); }
+      } catch (e) { console.warn('TURN取得失敗', e); }
+    }
+    cfg.config.iceServers = extra.concat(cfg.config.iceServers);
+    return cfg;
+  })();
+  return peerConfigPromise;
+}
+
+function friendlyPeerError(type) {
+  if (type === 'network') return '⚠️ ネットにつながっていないみたい。Wi-Fiやでんぱをかくにんしてね';
+  if (['server-error', 'socket-error', 'socket-closed'].includes(type)) return '⚠️ サーバーにつながらないよ。すこしまってからやりなおしてね';
+  if (type === 'browser-incompatible') return '⚠️ このブラウザではあそべないよ';
+  return '⚠️ つうしんエラー（' + type + '）';
+}
 
 // お絵描き人狼向け 全100種類のお題リスト
 const TOPICS = [
@@ -969,39 +1008,54 @@ function selectMaxPlayers(num) {
   initHostPeer();
 }
 
+let hostInitToken = 0;
 function initHostPeer() {
+  const token = ++hostInitToken;
   const pass = Math.floor(1000 + Math.random() * 9000).toString();
   state.passCode = pass;
   document.getElementById('host-pass-display').textContent = pass;
-  document.getElementById('host-conn-status').textContent = '回線をじゅんびちゅう...';
+  const statusEl = document.getElementById('host-conn-status');
+  statusEl.textContent = '回線をじゅんびちゅう...';
 
-  if (peer) peer.destroy();
-  peer = new Peer(ROOM_PREFIX + pass, PEER_CONFIG);
+  if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
 
-  peer.on('open', (id) => {
-    state.myId = id;
-    const hp = state.players.find(p => p.isHost);
-    if (hp) hp.id = id;
-    document.getElementById('host-conn-status').textContent = '🟢 じゅんびOK！';
-    updateHostPlayerList();
-  });
+  buildPeerConfig().then(cfg => {
+    if (token !== hostInitToken) return;
+    const pr = new Peer(ROOM_PREFIX + pass, cfg);
+    peer = pr;
 
-  peer.on('error', (err) => {
-    if (err.type === 'unavailable-id') {
-      initHostPeer();
-    } else {
-      document.getElementById('host-conn-status').textContent = '⚠️ つうしんエラー: ' + err.type;
-    }
-  });
-
-  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
-
-  peer.on('connection', (conn) => {
-    conn.on('open', () => {
-      conn.on('data', (data) => handleHostReceiveData(conn, data));
+    pr.on('open', (id) => {
+      if (token !== hostInitToken) return;
+      state.myId = id;
+      const hp = state.players.find(p => p.isHost);
+      if (hp) hp.id = id;
+      statusEl.textContent = '🟢 じゅんびOK！';
+      updateHostPlayerList();
     });
-    conn.on('close', () => onGuestLeft(conn));
-    conn.on('error', () => onGuestLeft(conn));
+
+    pr.on('error', (err) => {
+      if (token !== hostInitToken) return;
+      if (err.type === 'unavailable-id') { initHostPeer(); return; }
+      statusEl.textContent = friendlyPeerError(err.type);
+      if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
+        setTimeout(() => { try { if (pr.disconnected && !pr.destroyed) pr.reconnect(); } catch (e) {} }, 2500);
+      }
+    });
+
+    // 受付サーバーとの接続が切れても、同じPASSのまま自動でつなぎなおす
+    pr.on('disconnected', () => {
+      if (token !== hostInitToken) return;
+      statusEl.textContent = '📡 つうしんがとぎれたよ。つなぎなおしています…';
+      setTimeout(() => { try { if (!pr.destroyed) pr.reconnect(); } catch (e) {} }, 1000);
+    });
+
+    pr.on('connection', (conn) => {
+      conn.on('open', () => {
+        conn.on('data', (data) => handleHostReceiveData(conn, data));
+      });
+      conn.on('close', () => onGuestLeft(conn));
+      conn.on('error', () => onGuestLeft(conn));
+    });
   });
 }
 
@@ -1121,7 +1175,8 @@ function updateHostPlayerList() {
 
   const hostNamed = state.players.some(p => p.isHost && p.name);
   const startBtn = document.getElementById('btn-host-start-game');
-  startBtn.disabled = !(hostNamed && state.players.length === state.maxPlayers);
+  // 3人以上そろっていればスタート可（定員に満たなくてもOK）
+  startBtn.disabled = !(hostNamed && state.players.length >= 3);
 }
 
 // ==========================================
@@ -1135,50 +1190,88 @@ function showGuestSetup() {
   showScreen('screen-guest-lobby');
 }
 
+let attemptToken = 0;
+
 function connectToHost() {
   const name = document.getElementById('guest-name-input').value.trim();
   const pass = document.getElementById('guest-pass-input').value.trim();
   if (!name) return alert('なまえをいれてね');
   if (!/^\d{4}$/.test(pass)) return alert('4けたのすうじをいれてね');
-
   state.myName = name;
   state.passCode = pass;
+  tryConnect(pass, 1);
+}
+
+// つながらないときは最大3回まで自動でやりなおす
+function tryConnect(pass, attempt) {
+  const token = ++attemptToken;   // 古い接続のイベントは無視する
   const statusEl = document.getElementById('guest-status-msg');
   const btn = document.getElementById('btn-guest-connect');
   btn.disabled = true;
-  statusEl.textContent = '🔄 へやにつなぎちゅう...';
+  statusEl.textContent = attempt === 1
+    ? '🔄 へやにつなぎちゅう...'
+    : `🔄 もういちどつなぎちゅう...（${attempt}/3）`;
 
-  if (peer) peer.destroy();
-  peer = new Peer(PEER_CONFIG);
+  if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+  hostConn = null;
 
-  let connectTimeout = setTimeout(() => {
-    btn.disabled = false;
-    statusEl.textContent = '⚠️ つながらなかったよ。PASSをたしかめてね。';
-  }, 15000);
+  let opened = false, done = false, timer = null;
+  const fail = (msg, retry) => {
+    if (token !== attemptToken || opened || done) return;
+    done = true;
+    clearTimeout(timer);
+    try { if (peer) peer.destroy(); } catch (e) {}
+    if (retry && attempt < 3) {
+      setTimeout(() => { if (token === attemptToken) tryConnect(pass, attempt + 1); }, 1200);
+    } else {
+      btn.disabled = false;
+      statusEl.textContent = msg;
+    }
+  };
+  const NET_MSG = '⚠️ つながらなかったよ。ネットのじょうたいをかくにんして、もういちどためしてね。';
 
-  peer.on('open', (id) => {
-    state.myId = id;
-    hostConn = peer.connect(ROOM_PREFIX + pass, { reliable: true });
+  buildPeerConfig().then(cfg => {
+    if (token !== attemptToken) return;
+    const pr = new Peer(cfg);
+    peer = pr;
+    timer = setTimeout(() => fail(NET_MSG, true), 20000);
 
-    hostConn.on('open', () => {
-      clearTimeout(connectTimeout);
-      hostConn.send({ type: 'JOIN_REQUEST', name: state.myName });
+    pr.on('open', (id) => {
+      if (token !== attemptToken) return;
+      state.myId = id;
+      const hc = pr.connect(ROOM_PREFIX + pass, { reliable: true });
+      hostConn = hc;
+
+      hc.on('open', () => {
+        if (token !== attemptToken) return;
+        opened = true;
+        clearTimeout(timer);
+        safeSend(hc, { type: 'JOIN_REQUEST', name: state.myName });
+      });
+      hc.on('data', (data) => {
+        if (token !== attemptToken) return;
+        handleGuestReceiveData(data);
+      });
+      hc.on('close', () => {
+        if (token !== attemptToken) return;
+        if (!opened) { fail(NET_MSG, true); return; }
+        if (!leaving) { leaving = true; alert('ホストとのつうしんがきれたよ'); }
+        location.reload();
+      });
+      hc.on('error', () => {
+        if (token !== attemptToken) return;
+        if (!opened) fail(NET_MSG, true);
+      });
     });
 
-    hostConn.on('data', (data) => {
-      handleGuestReceiveData(data);
+    pr.on('error', (err) => {
+      if (token !== attemptToken || opened) return;
+      if (err.type === 'peer-unavailable') {
+        fail('⚠️ へやがみつからないよ。PASSがあっているか、ホストのじゅんびができているかたしかめてね。', false);
+      } else {
+        fail(friendlyPeerError(err.type), true);
+      }
     });
-
-    hostConn.on('close', () => {
-      if (!leaving) { leaving = true; alert('ホストとのつうしんがきれたよ'); }
-      location.reload();
-    });
-  });
-
-  peer.on('error', (err) => {
-    clearTimeout(connectTimeout);
-    btn.disabled = false;
-    statusEl.textContent = '⚠️ せつぞくしっぱい: ' + err.type;
   });
 }
 
@@ -2225,6 +2318,12 @@ document.addEventListener('visibilitychange', () => {
   if (!actx) return;
   if (document.hidden) actx.suspend().catch(() => {});
   else if (audioUnlocked) actx.resume().catch(() => {});
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && peer && peer.disconnected && !peer.destroyed && state.role === 'host') {
+    try { peer.reconnect(); } catch (e) {}
+  }
 });
 
 updateSoundBtn();
