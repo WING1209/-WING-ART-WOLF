@@ -779,6 +779,7 @@
         <div id="result-banner-sub" style="font-size:0.9rem; color:var(--text-sub);"></div>
       </div>
       <div id="result-personal-outcome" style="font-size:1.25rem; font-weight:900; margin-top:10px; display:none;"></div>
+      <div id="result-topic-final" style="font-size:1rem; font-weight:900; color:var(--police-gold); margin-top:12px; display:none;"></div>
     </div>
 
     <!-- ゲスト用 再戦 or 終了 -->
@@ -816,10 +817,12 @@
         <li>みんなに<ruby>お題<rt>だい</rt></ruby>がくばられるよ。でも<b>1<ruby>人<rt>にん</rt></ruby>だけ（オオカミ）ちがうお<ruby>題<rt>だい</rt></ruby></b>！ オオカミ<ruby>本人<rt>ほんにん</rt></ruby>も、じぶんがオオカミだと<b>きづいていない</b>よ。</li>
         <li><ruby>順番<rt>じゅんばん</rt></ruby>に1<ruby>人<rt>にん</rt></ruby>ずつ、お<ruby>題<rt>だい</rt></ruby>の<ruby>絵<rt>え</rt></ruby>をかきたしていこう。ほかの<ruby>人<rt>ひと</rt></ruby>の<ruby>絵<rt>え</rt></ruby>とズレていたら、あやしいかも…？</li>
         <li><ruby>絵<rt>え</rt></ruby>をみて、オオカミだと<ruby>思<rt>おも</rt></ruby>う<ruby>人<rt>ひと</rt></ruby>に<ruby>投票<rt>とうひょう</rt></ruby>しよう。</li>
-        <li><b>オオカミ<ruby>以外<rt>いがい</rt></ruby>の<ruby>全員<rt>ぜんいん</rt></ruby>がオオカミを<ruby>当<rt>あ</rt></ruby>てたら「<ruby>逮捕<rt>たいほ</rt></ruby>」</b>！ 1<ruby>人<rt>にん</rt></ruby>でもハズレたら、オオカミの<ruby>勝<rt>か</rt></ruby>ち。</li>
-        <li><ruby>逮捕<rt>たいほ</rt></ruby>されたオオカミは、ほんとうのお<ruby>題<rt>だい</rt></ruby>を<ruby>当<rt>あ</rt></ruby>てるチャンス！<br>
-          ・<b>はずしたら</b>→ みんなの<b><ruby>完全勝利<rt>かんぜんしょうり</rt></ruby></b>🎉<br>
-          ・<b>あてたら</b>→ <b>ドロー</b>🤝</li>
+        <li><ruby>投票<rt>とうひょう</rt></ruby>のあと、オオカミが<ruby>発表<rt>はっぴょう</rt></ruby>されるよ。オオカミは<b>ほんとうのお<ruby>題<rt>だい</rt></ruby>を6つの<ruby>中<rt>なか</rt></ruby>から<ruby>当<rt>あ</rt></ruby>てる</b>んだ！</li>
+        <li><b>オオカミ<ruby>以外<rt>いがい</rt></ruby>の<ruby>全員<rt>ぜんいん</rt></ruby>がオオカミを<ruby>当<rt>あ</rt></ruby>てたら「<ruby>逮捕<rt>たいほ</rt></ruby>」</b>。<br>
+          ・<ruby>逮捕<rt>たいほ</rt></ruby>＋オオカミがお<ruby>題<rt>だい</rt></ruby>をはずす → <b><ruby>完全勝利<rt>かんぜんしょうり</rt></ruby></b>🎉<br>
+          ・<ruby>逮捕<rt>たいほ</rt></ruby>＋オオカミがお<ruby>題<rt>だい</rt></ruby>を<ruby>当<rt>あ</rt></ruby>てる → <b>ドロー</b>🤝<br>
+          ・<ruby>逮捕<rt>たいほ</rt></ruby>できず＋オオカミがお<ruby>題<rt>だい</rt></ruby>を<ruby>当<rt>あ</rt></ruby>てる → <b>オオカミの<ruby>勝<rt>か</rt></ruby>ち</b>🐺<br>
+          ・<ruby>逮捕<rt>たいほ</rt></ruby>できず＋オオカミもお<ruby>題<rt>だい</rt></ruby>をはずす → <b>ドロー</b></li>
       </ol>
       <button class="btn btn-gold" style="margin:0;" onclick="closeRules()">わかった！</button>
     </div>
@@ -1707,12 +1710,35 @@ function hostRevealResult() {
       topic: (p.id === wolfId) ? state.wolfTopic : state.currentTopic
     }))
   };
-  state.phase = arrested ? 'wolfguess' : 'result';
+  state.phase = 'wolfguess';   // 逮捕の有無にかかわらず、オオカミは必ずお題を回答する
   broadcastToGuests(payload);
   showResultScreen(payload);
 }
 
 let curResult = null;
+
+function renderPlayersList(showTopics) {
+  const r = curResult;
+  const ul = document.getElementById('result-players-list');
+  ul.innerHTML = '';
+  r.players.forEach(pl => {
+    const isW = pl.id === r.wolfId;
+    const li = document.createElement('li');
+    li.className = 'player-item';
+    if (isW) li.style.borderLeftColor = '#dc2626';
+    // オオカミ以外の「投票先」だけを表示
+    let sub = '';
+    if (!isW) {
+      const votedP = r.players.find(x => x.id === r.votes[pl.id]);
+      sub = `<div style="font-size:0.72rem; color:#94a3b8; font-weight:normal;">→ ${votedP ? escapeHtml(votedP.name) : '---'} にとうひょう${r.votes[pl.id] === r.wolfId ? ' ✅' : ' ❌'}</div>`;
+    }
+    li.innerHTML =
+      `<div><div>${isW ? '🐺' : '🕵️'} ${escapeHtml(pl.name)}${isW ? '（オオカミ）' : ''}</div>${sub}</div>` +
+      (showTopics ? `<div style="color:${isW ? '#f87171' : '#facc15'};">${escapeHtml(pl.topic)}</div>` : '');
+    ul.appendChild(li);
+  });
+  ul.style.display = 'block';
+}
 
 function showResultScreen(r) {
   curResult = r;
@@ -1721,10 +1747,12 @@ function showResultScreen(r) {
   showScreen('screen-result');   // ← 正解発表BGM
   stopFxCanvas();
   ['host-rematch-box', 'guest-rematch-box', 'wolf-guess-box', 'result-banner-box',
-   'result-personal-outcome', 'result-wolf-name', 'result-arrest', 'result-players-list']
+   'result-personal-outcome', 'result-wolf-name', 'result-arrest', 'result-players-list',
+   'result-topic-final']
     .forEach(id => { document.getElementById(id).style.display = 'none'; });
   document.getElementById('result-drumroll').textContent = 'オオカミは・・・！';
 
+  // ① オオカミ発表 ＋ オオカミ以外の投票先を同時に発表
   setTimeout(() => {
     const wolf = r.players.find(p => p.id === r.wolfId);
     const wolfNameEl = document.getElementById('result-wolf-name');
@@ -1734,42 +1762,27 @@ function showResultScreen(r) {
 
     const arrestEl = document.getElementById('result-arrest');
     arrestEl.innerHTML = r.arrested
-      ? '🚔 <ruby>逮捕<rt>たいほ</rt></ruby>！ みんなでオオカミを<ruby>当<rt>あ</rt></ruby>てたよ'
-      : '💨 オオカミはにげきった！ <ruby>当<rt>あ</rt></ruby>てられなかった<ruby>人<rt>ひと</rt></ruby>がいるよ';
+      ? '🚔 みんなオオカミを<ruby>当<rt>あ</rt></ruby>てた！（<ruby>逮捕<rt>たいほ</rt></ruby>）'
+      : '💨 オオカミを<ruby>当<rt>あ</rt></ruby>てられなかった<ruby>人<rt>ひと</rt></ruby>がいるよ';
     arrestEl.style.color = r.arrested ? '#38bdf8' : '#f87171';
     arrestEl.style.display = 'block';
 
-    // 全員の「お題」と「投票先」
-    const ul = document.getElementById('result-players-list');
-    ul.innerHTML = '';
-    r.players.forEach(pl => {
-      const isW = pl.id === r.wolfId;
-      const votedP = r.players.find(x => x.id === r.votes[pl.id]);
-      const li = document.createElement('li');
-      li.className = 'player-item';
-      if (isW) li.style.borderLeftColor = '#dc2626';
-      li.innerHTML =
-        `<div><div>${isW ? '🐺' : '🕵️'} ${escapeHtml(pl.name)}${isW ? '（オオカミ）' : ''}</div>` +
-        `<div style="font-size:0.72rem; color:#94a3b8; font-weight:normal;">→ ${votedP ? escapeHtml(votedP.name) : '---'} にとうひょう</div></div>` +
-        `<div style="color:${isW ? '#f87171' : '#facc15'};">${escapeHtml(pl.topic)}</div>`;
-      ul.appendChild(li);
-    });
-    ul.style.display = 'block';
+    renderPlayersList(false);
 
-    if (r.arrested) showGuessStage();
-    else finalizeResult(null);
+    // ② オオカミのお題回答へ
+    setTimeout(showGuessStage, 1800);
   }, 2200);
 }
 
-// 逮捕されたオオカミが本当のお題を当てるステージ
+// オオカミが6択から本当のお題を選ぶ（逮捕の有無にかかわらず必ず行う）
 function showGuessStage() {
   const r = curResult;
   const amWolf = (state.myId === r.wolfId);
   const box = document.getElementById('wolf-guess-box');
   const choicesEl = document.getElementById('wolf-guess-choices');
   document.getElementById('wolf-guess-title').innerHTML = amWolf
-    ? 'あなたがオオカミだった！<br>ほんとうのお<ruby>題<rt>だい</rt></ruby>はどれ？'
-    : 'オオカミが、ほんとうのお<ruby>題<rt>だい</rt></ruby>を<ruby>当<rt>あ</rt></ruby>てられるか…？';
+    ? 'あなたがオオカミだった！<br>ほかのみんなのお<ruby>題<rt>だい</rt></ruby>はどれ？'
+    : 'オオカミが、みんなのお<ruby>題<rt>だい</rt></ruby>を<ruby>当<rt>あ</rt></ruby>てられるか…？';
   choicesEl.innerHTML = '';
   if (amWolf) {
     r.choices.forEach((t, i) => {
@@ -1803,31 +1816,39 @@ function showGuessResult(m) {
   finalizeResult(m);
 }
 
-// 最終結果：m は逮捕時のみ（オオカミの回答）
+// ③ オオカミの回答結果＋勝敗 → ④ 全員のお題を発表して終了
 function finalizeResult(m) {
   const r = curResult;
   const amIWolf = (state.myId === r.wolfId);
-  const outcome = !r.arrested ? 'wolfwin' : (m && m.correct ? 'draw' : 'citizenwin');
+  let outcome, subText;
+  if (r.arrested && !m.correct) {
+    outcome = 'citizenwin';
+    subText = 'オオカミを<ruby>逮捕<rt>たいほ</rt></ruby>して、お<ruby>題<rt>だい</rt></ruby>もまもりきった！';
+  } else if (r.arrested && m.correct) {
+    outcome = 'draw';
+    subText = 'オオカミは<ruby>逮捕<rt>たいほ</rt></ruby>されたけど、お<ruby>題<rt>だい</rt></ruby>を<ruby>当<rt>あ</rt></ruby>てたよ';
+  } else if (!r.arrested && m.correct) {
+    outcome = 'wolfwin';
+    subText = 'だれもオオカミを<ruby>当<rt>あ</rt></ruby>てられず、オオカミはお<ruby>題<rt>だい</rt></ruby>を<ruby>当<rt>あ</rt></ruby>てた！';
+  } else {
+    outcome = 'draw';
+    subText = 'オオカミをみやぶれず、オオカミもお<ruby>題<rt>だい</rt></ruby>をはずしたよ';
+  }
 
   const bannerEl = document.getElementById('result-banner');
   const subEl = document.getElementById('result-banner-sub');
   if (outcome === 'citizenwin') {
-    bannerEl.innerHTML = '🎉 <ruby>完全勝利<rt>かんぜんしょうり</rt></ruby>！';
-    bannerEl.style.color = '#facc15';
-    subEl.innerHTML = `オオカミを<ruby>逮捕<rt>たいほ</rt></ruby>して、お<ruby>題<rt>だい</rt></ruby>もまもりきった！<br>オオカミのこたえ: 【${escapeHtml(m.guess)}】 ✕`;
+    bannerEl.innerHTML = '🎉 <ruby>完全勝利<rt>かんぜんしょうり</rt></ruby>！'; bannerEl.style.color = '#facc15';
   } else if (outcome === 'draw') {
-    bannerEl.innerHTML = '🤝 ドロー！';
-    bannerEl.style.color = '#4ade80';
-    subEl.innerHTML = `オオカミは<ruby>逮捕<rt>たいほ</rt></ruby>されたけど、お<ruby>題<rt>だい</rt></ruby>を<ruby>当<rt>あ</rt></ruby>てたよ<br>オオカミのこたえ: 【${escapeHtml(m.guess)}】 ◎`;
+    bannerEl.innerHTML = '🤝 ドロー！'; bannerEl.style.color = '#4ade80';
   } else {
-    bannerEl.innerHTML = '🐺 オオカミの<ruby>勝<rt>か</rt></ruby>ち！';
-    bannerEl.style.color = '#f87171';
-    subEl.innerHTML = 'オオカミをみやぶれなかった…';
+    bannerEl.innerHTML = '🐺 オオカミの<ruby>勝<rt>か</rt></ruby>ち！'; bannerEl.style.color = '#f87171';
   }
+  subEl.innerHTML = `${subText}<br>オオカミのこたえ: 【${escapeHtml(m.guess)}】 ${m.correct ? '◎ せいかい' : '✕ はずれ'}`;
   document.getElementById('result-banner-box').style.display = 'block';
 
-  // 個人の結果（BGM・演出用）
-  const isCorrect = amIWolf ? (outcome !== 'citizenwin') : (state.myVote === r.wolfId);
+  // 個人の結果（BGM・演出用）：オオカミ以外＝オオカミに投票したか／オオカミ＝お題を当てたか
+  const isCorrect = amIWolf ? m.correct : (state.myVote === r.wolfId);
   const outcomeEl = document.getElementById('result-personal-outcome');
   outcomeEl.style.display = 'block';
   if (isCorrect) {
@@ -1843,15 +1864,23 @@ function finalizeResult(m) {
     startRainEffect();
   }
 
-  if (state.role === 'host') {
-    document.getElementById('host-rematch-box').style.display = 'block';
-    updateRematchCounts();
-  } else {
-    document.getElementById('guest-rematch-box').style.display = 'block';
-    document.getElementById('btn-guest-rematch').disabled = false;
-    document.getElementById('btn-guest-quit').disabled = false;
-    document.getElementById('guest-rematch-status').textContent = '';
-  }
+  // ④ 全員のお題を発表 → ゲーム終了（再戦の選択へ）
+  setTimeout(() => {
+    renderPlayersList(true);
+    const tf = document.getElementById('result-topic-final');
+    tf.innerHTML = `ほんとうのお<ruby>題<rt>だい</rt></ruby>: 【 ${escapeHtml(r.topic)} 】<br><span style="color:#f87171;">オオカミのお<ruby>題<rt>だい</rt></ruby>: 【 ${escapeHtml(r.wolfTopic)} 】</span>`;
+    tf.style.display = 'block';
+
+    if (state.role === 'host') {
+      document.getElementById('host-rematch-box').style.display = 'block';
+      updateRematchCounts();
+    } else {
+      document.getElementById('guest-rematch-box').style.display = 'block';
+      document.getElementById('btn-guest-rematch').disabled = false;
+      document.getElementById('btn-guest-quit').disabled = false;
+      document.getElementById('guest-rematch-status').textContent = '';
+    }
+  }, 2800);
 }
 
 function sendRematchWish(wish) {
