@@ -513,7 +513,7 @@
       <h1 class="title-main">お<ruby>絵<rt>え</rt></ruby>かき<ruby>人狼<rt>じんろう</rt></ruby></h1>
       <p style="color:var(--text-sub); font-size:0.9rem; line-height:1.6;">
         なかまの中にまぎれこんだ「オオカミ」をみつけよう！<br>
-        ひとりだけちがうお<ruby>題<rt>だい</rt></ruby>をもらったオオカミを、<ruby>絵<rt>え</rt></ruby>からみぬこう。
+        ちがうお<ruby>題<rt>だい</rt></ruby>をもらったオオカミを、<ruby>絵<rt>え</rt></ruby>からみぬこう。
       </p>
     </div>
     <div class="tap-start">タップしてスタート</div>
@@ -563,6 +563,13 @@
       </div>
     </div>
 
+    <div id="host-wolf-step" class="card" style="display:none;">
+      <label style="font-weight:bold; display:block; margin-bottom:10px; text-align:center;">
+        オオカミの<ruby>人数<rt>にんずう</rt></ruby>をえらんでね<br><span id="wolf-step-note" style="font-size:0.75rem; color:var(--text-sub); font-weight:normal;"></span>
+      </label>
+      <div id="wolf-count-buttons" style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:6px;"></div>
+    </div>
+
     <div id="host-wait-step" style="display:none;">
       <div class="card" style="text-align:center;">
         <div style="font-size:0.85rem; color:var(--text-sub);">
@@ -589,6 +596,7 @@
           <span style="font-weight:bold;"><ruby>集<rt>あつ</rt></ruby>まったメンバー</span>
           <span style="background:var(--police-blue); padding:4px 10px; border-radius:20px; font-weight:900;" id="lobby-counter">0 / 4</span>
         </div>
+        <div id="lobby-wolf-info" style="font-size:0.8rem; color:#f87171; margin-bottom:6px;"></div>
         <ul class="player-list" id="host-player-list"></ul>
       </div>
 
@@ -751,7 +759,7 @@
       🚨 オオカミをさがせ！
     </h2>
     <p style="text-align:center; font-size:0.88rem; color:var(--text-sub); margin:4px 0 10px;">
-      ひとりだけちがうお<ruby>題<rt>だい</rt></ruby>のオオカミだと思う<ruby>人<rt>ひと</rt></ruby>をタップしてね。
+      ちがうお<ruby>題<rt>だい</rt></ruby>のオオカミだと思う<ruby>人<rt>ひと</rt></ruby>をタップしてね。
     </p>
 
     <div id="suspect-list-container"></div>
@@ -819,11 +827,12 @@
     <div class="modal-card">
       <h2 style="margin:0 0 4px; text-align:center; color:var(--police-gold);">📖 ルール<ruby>説明<rt>せつめい</rt></ruby></h2>
       <ol>
-        <li>みんなに<ruby>お題<rt>だい</rt></ruby>がくばられるよ。でも<b>1<ruby>人<rt>にん</rt></ruby>だけ（オオカミ）ちがうお<ruby>題<rt>だい</rt></ruby></b>！ オオカミ<ruby>本人<rt>ほんにん</rt></ruby>も、じぶんがオオカミだと<b>きづいていない</b>よ。</li>
+        <li>みんなに<ruby>お題<rt>だい</rt></ruby>がくばられるよ。でも<b>オオカミだけはちがうお<ruby>題<rt>だい</rt></ruby></b>！（オオカミの<ruby>人数<rt>にんずう</rt></ruby>はホストがきめるよ） オオカミ<ruby>本人<rt>ほんにん</rt></ruby>も、じぶんがオオカミだと<b>きづいていない</b>よ。</li>
         <li><ruby>順番<rt>じゅんばん</rt></ruby>に1<ruby>人<rt>にん</rt></ruby>ずつ、お<ruby>題<rt>だい</rt></ruby>の<ruby>絵<rt>え</rt></ruby>をかきたしていこう。ほかの<ruby>人<rt>ひと</rt></ruby>の<ruby>絵<rt>え</rt></ruby>とズレていたら、あやしいかも…？</li>
         <li><ruby>絵<rt>え</rt></ruby>をみて、オオカミだと<ruby>思<rt>おも</rt></ruby>う<ruby>人<rt>ひと</rt></ruby>に<ruby>投票<rt>とうひょう</rt></ruby>しよう。</li>
         <li><ruby>投票<rt>とうひょう</rt></ruby>のあと、オオカミが<ruby>発表<rt>はっぴょう</rt></ruby>されるよ。オオカミは<b>ほんとうのお<ruby>題<rt>だい</rt></ruby>を6つの<ruby>中<rt>なか</rt></ruby>から<ruby>当<rt>あ</rt></ruby>てる</b>んだ！</li>
         <li><b>オオカミ<ruby>以外<rt>いがい</rt></ruby>の<ruby>全員<rt>ぜんいん</rt></ruby>がオオカミを<ruby>当<rt>あ</rt></ruby>てたら「<ruby>逮捕<rt>たいほ</rt></ruby>」</b>。<br>
+          ※オオカミが2<ruby>人<rt>にん</rt></ruby>いじょうのときは、どのオオカミに<ruby>投票<rt>とうひょう</rt></ruby>しても<ruby>当<rt>あ</rt></ruby>たり。お<ruby>題<rt>だい</rt></ruby>はオオカミの<ruby>誰<rt>だれ</rt></ruby>か1<ruby>人<rt>にん</rt></ruby>が<ruby>当<rt>あ</rt></ruby>てればOK。<br>
           ・<ruby>逮捕<rt>たいほ</rt></ruby>＋オオカミがお<ruby>題<rt>だい</rt></ruby>をはずす → <b><ruby>完全勝利<rt>かんぜんしょうり</rt></ruby></b>🎉<br>
           ・<ruby>逮捕<rt>たいほ</rt></ruby>＋オオカミがお<ruby>題<rt>だい</rt></ruby>を<ruby>当<rt>あ</rt></ruby>てる → <b>ドロー</b>🤝<br>
           ・<ruby>逮捕<rt>たいほ</rt></ruby>できず＋オオカミがお<ruby>題<rt>だい</rt></ruby>を<ruby>当<rt>あ</rt></ruby>てる → <b>オオカミの<ruby>勝<rt>か</rt></ruby>ち</b>🐺<br>
@@ -946,7 +955,9 @@ let state = {
   passCode: '',
   maxPlayers: 4,
   players: [],
-  wolfId: null,
+  wolfCount: 1,       // ホストが選んだオオカミの人数
+  wolfIds: [],
+  wolfGuesses: {},
   currentTopic: '',
   turnOrder: [],
   currentTurnIdx: 0,
@@ -997,6 +1008,7 @@ function goMenu() {
 function showHostSetup() {
   state.role = 'host';
   document.getElementById('host-count-step').style.display = 'block';
+  document.getElementById('host-wolf-step').style.display = 'none';
   document.getElementById('host-wait-step').style.display = 'none';
   showScreen('screen-host-lobby');
 }
@@ -1004,8 +1016,37 @@ function showHostSetup() {
 function selectMaxPlayers(num) {
   state.maxPlayers = num;
   document.getElementById('host-count-step').style.display = 'none';
+  showWolfCountStep();
+}
+
+// オオカミは 1人〜（参加人数−1）人 まで
+function showWolfCountStep() {
+  const max = state.maxPlayers;
+  document.getElementById('wolf-step-note').textContent = `${max}人プレイ：1〜${max - 1}人`;
+  const box = document.getElementById('wolf-count-buttons');
+  box.innerHTML = '';
+  for (let n = 1; n < max; n++) {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.style.cssText = 'margin:0; padding:12px 4px;';
+    b.innerHTML = `${n}<ruby>人<rt>にん</rt></ruby>`;
+    b.onclick = () => selectWolfCount(n);
+    box.appendChild(b);
+  }
+  document.getElementById('host-wolf-step').style.display = 'block';
+}
+
+function selectWolfCount(num) {
+  state.wolfCount = Math.max(1, Math.min(num, state.maxPlayers - 1));
+  document.getElementById('host-wolf-step').style.display = 'none';
   document.getElementById('host-wait-step').style.display = 'block';
+  updateHostPlayerList();
   initHostPeer();
+}
+
+// 定員より少ない人数で始める場合も、オオカミが参加人数を超えないようにする
+function actualWolfCount() {
+  return Math.max(1, Math.min(state.wolfCount, state.players.length - 1));
 }
 
 let hostInitToken = 0;
@@ -1133,8 +1174,7 @@ function handleHostReceiveData(conn, data) {
     checkAllVotesReceived();
   }
   else if (data.type === 'WOLF_GUESS') {
-    if (state.phase !== 'wolfguess' || pid !== state.wolfId) return;
-    hostResolveGuess(data.guess);
+    hostReceiveGuess(pid, data.guess);
   }
   else if (data.type === 'REMATCH_WISH') {
     if (state.phase !== 'result' || !['rematch', 'quit'].includes(data.wish)) return;
@@ -1157,7 +1197,8 @@ function broadcastLobbyState() {
   broadcastToGuests({
     type: 'LOBBY_UPDATE',
     players: simpleList,
-    maxPlayers: state.maxPlayers
+    maxPlayers: state.maxPlayers,
+    wolfCount: state.wolfCount
   });
 }
 
@@ -1172,6 +1213,12 @@ function updateHostPlayerList() {
   });
 
   document.getElementById('lobby-counter').textContent = `${state.players.length} / ${state.maxPlayers}`;
+
+  let wolfText = `🐺 オオカミ: ${state.wolfCount}人`;
+  if (state.players.length >= 3 && actualWolfCount() < state.wolfCount) {
+    wolfText += `（いまの人数ではじめると ${actualWolfCount()}人）`;
+  }
+  document.getElementById('lobby-wolf-info').textContent = wolfText;
 
   const hostNamed = state.players.some(p => p.isHost && p.name);
   const startBtn = document.getElementById('btn-host-start-game');
@@ -1287,8 +1334,9 @@ function handleGuestReceiveData(data) {
   else if (data.type === 'LOBBY_UPDATE') {
     state.players = data.players;
     state.maxPlayers = data.maxPlayers;
+    state.wolfCount = data.wolfCount;
     document.getElementById('guest-lobby-count').innerHTML =
-      `さんかにんずう: ${state.players.length} / ${state.maxPlayers}<ruby>人<rt>にん</rt></ruby>`;
+      `さんかにんずう: ${state.players.length} / ${state.maxPlayers}<ruby>人<rt>にん</rt></ruby><br>🐺 オオカミ: ${state.wolfCount}<ruby>人<rt>にん</rt></ruby>`;
     const ul = document.getElementById('guest-player-list');
     ul.innerHTML = '';
     state.players.forEach(p => {
@@ -1305,7 +1353,7 @@ function handleGuestReceiveData(data) {
     animateRouletteVisual();
   }
   else if (data.type === 'ROULETTE_DECIDED') {
-    state.wolfId = null;
+    state.wolfIds = [];
     state.myTopic = data.topic;
     showRoleAndTopicResult();
   }
@@ -1387,20 +1435,20 @@ function spinRoulette() {
   do { j = gStart + Math.floor(Math.random() * 20); } while (j === idx);
   const chosenTopic = TOPICS[idx];
   const wolfTopic = TOPICS[j];
-  const randomPlayer = state.players[Math.floor(Math.random() * state.players.length)];
+  const wolfIds = shuffleArr(state.players.map(p => p.id)).slice(0, actualWolfCount());
 
   setTimeout(() => {
     state.currentTopic = chosenTopic;
     state.wolfTopic = wolfTopic;
-    state.wolfId = randomPlayer.id;
+    state.wolfIds = wolfIds;
 
     // 各自に「自分のお題」だけを送る（オオカミかどうかは誰にも伝えない）
     state.players.forEach(p => {
       if (!p.isHost) {
-        safeSend(p.conn, { type: 'ROULETTE_DECIDED', topic: (p.id === state.wolfId) ? wolfTopic : chosenTopic });
+        safeSend(p.conn, { type: 'ROULETTE_DECIDED', topic: state.wolfIds.includes(p.id) ? wolfTopic : chosenTopic });
       }
     });
-    state.myTopic = (state.myId === state.wolfId) ? wolfTopic : chosenTopic;
+    state.myTopic = state.wolfIds.includes(state.myId) ? wolfTopic : chosenTopic;
     showRoleAndTopicResult();
   }, 2400);
 }
@@ -1783,10 +1831,10 @@ function shuffleArr(a) {
 }
 
 function hostRevealResult() {
-  const wolfId = state.wolfId;
-  // オオカミ以外の全員がオオカミに投票していたら「逮捕」
-  const nonWolves = state.players.filter(p => p.id !== wolfId);
-  const arrested = nonWolves.length > 0 && nonWolves.every(p => state.votes[p.id] === wolfId);
+  const wolfIds = state.wolfIds;
+  // オオカミ以外の全員が、だれかオオカミに投票していたら「逮捕」
+  const nonWolves = state.players.filter(p => !wolfIds.includes(p.id));
+  const arrested = nonWolves.length > 0 && nonWolves.every(p => wolfIds.includes(state.votes[p.id]));
 
   // オオカミが選ぶ候補：本当のお題＋オオカミのお題＋同ジャンルの4つ（計6択）
   const gStart = Math.floor(TOPICS.indexOf(state.currentTopic) / 20) * 20;
@@ -1796,15 +1844,16 @@ function hostRevealResult() {
 
   const payload = {
     type: 'REVEAL_RESULT',
-    wolfId, arrested, choices,
+    wolfIds, arrested, choices,
     topic: state.currentTopic,
     wolfTopic: state.wolfTopic,
     votes: state.votes,
     players: state.players.map(p => ({
       id: p.id, name: p.name,
-      topic: (p.id === wolfId) ? state.wolfTopic : state.currentTopic
+      topic: wolfIds.includes(p.id) ? state.wolfTopic : state.currentTopic
     }))
   };
+  state.wolfGuesses = {};
   state.phase = 'wolfguess';   // 逮捕の有無にかかわらず、オオカミは必ずお題を回答する
   broadcastToGuests(payload);
   showResultScreen(payload);
@@ -1817,7 +1866,7 @@ function renderPlayersList(showTopics) {
   const ul = document.getElementById('result-players-list');
   ul.innerHTML = '';
   r.players.forEach(pl => {
-    const isW = pl.id === r.wolfId;
+    const isW = r.wolfIds.includes(pl.id);
     const li = document.createElement('li');
     li.className = 'player-item';
     if (isW) li.style.borderLeftColor = '#dc2626';
@@ -1825,7 +1874,7 @@ function renderPlayersList(showTopics) {
     let sub = '';
     if (!isW) {
       const votedP = r.players.find(x => x.id === r.votes[pl.id]);
-      sub = `<div style="font-size:0.72rem; color:#94a3b8; font-weight:normal;">→ ${votedP ? escapeHtml(votedP.name) : '---'} にとうひょう${r.votes[pl.id] === r.wolfId ? ' ✅' : ' ❌'}</div>`;
+      sub = `<div style="font-size:0.72rem; color:#94a3b8; font-weight:normal;">→ ${votedP ? escapeHtml(votedP.name) : '---'} にとうひょう${r.wolfIds.includes(r.votes[pl.id]) ? ' ✅' : ' ❌'}</div>`;
     }
     li.innerHTML =
       `<div><div>${isW ? '🐺' : '🕵️'} ${escapeHtml(pl.name)}${isW ? '（オオカミ）' : ''}</div>${sub}</div>` +
@@ -1837,7 +1886,7 @@ function renderPlayersList(showTopics) {
 
 function showResultScreen(r) {
   curResult = r;
-  state.wolfId = r.wolfId;
+  state.wolfIds = r.wolfIds;
   state.rematchWishes = {};
   showScreen('screen-result');   // ← 正解発表BGM
   stopFxCanvas();
@@ -1849,9 +1898,9 @@ function showResultScreen(r) {
 
   // ① オオカミ発表 ＋ オオカミ以外の投票先を同時に発表
   setTimeout(() => {
-    const wolf = r.players.find(p => p.id === r.wolfId);
+    const wolves = r.players.filter(p => r.wolfIds.includes(p.id));
     const wolfNameEl = document.getElementById('result-wolf-name');
-    wolfNameEl.textContent = `🐺 ${wolf ? wolf.name : 'ふめい'} さん！`;
+    wolfNameEl.textContent = `🐺 ${wolves.map(w => w.name + ' さん').join('、') || 'ふめい'}！`;
     wolfNameEl.style.display = 'block';
     playSe('se_wolf');
 
@@ -1872,7 +1921,7 @@ function showResultScreen(r) {
 // オオカミが6択から本当のお題を選ぶ（逮捕の有無にかかわらず必ず行う）
 function showGuessStage() {
   const r = curResult;
-  const amWolf = (state.myId === r.wolfId);
+  const amWolf = r.wolfIds.includes(state.myId);
   const box = document.getElementById('wolf-guess-box');
   const choicesEl = document.getElementById('wolf-guess-choices');
   document.getElementById('wolf-guess-title').innerHTML = amWolf
@@ -1894,14 +1943,24 @@ function showGuessStage() {
 function submitWolfGuess(i) {
   document.querySelectorAll('#wolf-guess-choices .btn').forEach(b => { b.disabled = true; });
   const guess = curResult.choices[i];
-  if (state.role === 'host') hostResolveGuess(guess);
+  document.getElementById('wolf-guess-title').textContent = 'こたえをおくったよ！';
+  if (state.role === 'host') hostReceiveGuess(state.myId, guess);
   else sendHost({ type: 'WOLF_GUESS', guess: guess });
 }
 
-function hostResolveGuess(guess) {
-  if (state.phase !== 'wolfguess') return;
+// オオカミ全員のこたえがそろったら判定する
+function hostReceiveGuess(pid, guess) {
+  if (state.phase !== 'wolfguess' || !state.wolfIds.includes(pid) || pid in state.wolfGuesses) return;
+  state.wolfGuesses[pid] = guess;
+  if (state.wolfIds.every(id => id in state.wolfGuesses)) hostResolveGuess();
+}
+
+function hostResolveGuess() {
   state.phase = 'result';
-  const msg = { type: 'GUESS_RESULT', guess: guess, correct: guess === state.currentTopic };
+  const guesses = state.wolfGuesses;
+  // オオカミのうち1人でも当てれば「せいかい」
+  const correct = Object.values(guesses).includes(state.currentTopic);
+  const msg = { type: 'GUESS_RESULT', guesses, correct };
   broadcastToGuests(msg);
   showGuessResult(msg);
 }
@@ -1914,7 +1973,7 @@ function showGuessResult(m) {
 // ③ オオカミの回答結果＋勝敗 → ④ 全員のお題を発表して終了
 function finalizeResult(m) {
   const r = curResult;
-  const amIWolf = (state.myId === r.wolfId);
+  const amIWolf = r.wolfIds.includes(state.myId);
   let outcome, subText;
   if (r.arrested && !m.correct) {
     outcome = 'citizenwin';
@@ -1939,11 +1998,16 @@ function finalizeResult(m) {
   } else {
     bannerEl.innerHTML = '🐺 オオカミの<ruby>勝<rt>か</rt></ruby>ち！'; bannerEl.style.color = '#f87171';
   }
-  subEl.innerHTML = `${subText}<br>オオカミのこたえ: 【${escapeHtml(m.guess)}】 ${m.correct ? '◎ せいかい' : '✕ はずれ'}`;
+  const answers = r.wolfIds.map(id => {
+    const w = r.players.find(p => p.id === id);
+    const who = r.wolfIds.length > 1 && w ? escapeHtml(w.name) + ': ' : '';
+    return `${who}【${escapeHtml(m.guesses[id])}】 ${m.guesses[id] === r.topic ? '◎ せいかい' : '✕ はずれ'}`;
+  });
+  subEl.innerHTML = `${subText}<br>オオカミのこたえ: ${answers.join('<br>')}`;
   document.getElementById('result-banner-box').style.display = 'block';
 
   // 個人の結果（BGM・演出用）：オオカミ以外＝オオカミに投票したか／オオカミ＝お題を当てたか
-  const isCorrect = amIWolf ? m.correct : (state.myVote === r.wolfId);
+  const isCorrect = amIWolf ? m.guesses[state.myId] === r.topic : r.wolfIds.includes(state.myVote);
   const outcomeEl = document.getElementById('result-personal-outcome');
   outcomeEl.style.display = 'block';
   if (isCorrect) {
